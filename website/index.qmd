@@ -1,0 +1,122 @@
+---
+title: "SqueakID"
+subtitle: "Automatic detection, counting and classification of rat ultrasonic vocalizations"
+toc: true
+---
+
+::: hero
+**SqueakID** is a free Windows program that listens to audio recordings of rats and finds their
+**ultrasonic vocalizations**: short calls too high-pitched for humans to hear. It counts them, tells you how many there are per
+minute, and sorts the most common type of call into subtypes. You do not need to know programming, and the program works
+offline once it is installed.
+:::
+
+![The program window (the interface is in Spanish; the [user manual](usage.qmd) translates every option).](figures/interface.png){width=85%}
+
+## What it does
+
+Rats produce two main families of ultrasonic calls:
+
+- **50-kHz calls**: short (a few hundredths of a second), high-pitched calls, between 30 and 115 kHz. Rats make them in positive
+  or rewarding situations, such as play, social contact or anticipating a reward. Their shape varies a lot, so they are
+  divided into **subtypes** (for example *flat*, *trill*, *complex*).
+- **22-kHz calls**: longer, lower calls (about 20 to 30 kHz) linked to aversive or alarming situations.
+
+The program offers five analyses:
+
+| Analysis | What you get | Speed |
+|---|---|---|
+| Count 50-kHz calls | Number of 50-kHz calls and calls per minute in each recording | fast |
+| Count 22-kHz calls | Number of 22-kHz calls and calls per minute | fast |
+| Count 50- and 22-kHz calls | Both counts | fast |
+| Classify 50-kHz calls into subtypes | Each 50-kHz call with its subtype; counts and proportions of each subtype | slower |
+| Classify 50-kHz calls and count 22-kHz calls | Both of the above | slower |
+
+For each recording it writes a table you can open in [Raven](https://www.ravensoundsoftware.com/) (a free program to view
+sounds) on top of the recording, so you can check every detection by eye, plus summary tables (`.csv`, opens in Excel or R) with
+the counts per recording.
+
+**How well does it work?** On recordings that were never used to train it, the program finds about 9 of every 10 calls, and
+about 9 of every 10 of its detections are real calls. The number of calls it counts per recording almost exactly matches the
+number counted by trained people (see [Performance](performance.qmd)).
+
+## Download
+
+<a class="download-btn" href="https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_instalador.exe">⬇ Download the installer for Windows (about 320 MB)</a>
+
+This link always downloads the latest version. Older versions and release notes are on the
+[releases page](https://github.com/maRce10/SqueakID/releases). You do not need a GitHub account.
+
+**Requirements:** Windows 10 or 11 (64-bit), about 2 GB of free disk space and at least 8 GB of RAM (long recordings are loaded
+completely into memory). Python and R are **not** needed, and neither is a graphics card: the program runs on the processor.
+
+## Installation
+
+::: {.callout-note}
+## Why does Windows warn me?
+The installer is not digitally signed (signing certificates are expensive for a free academic tool), so your browser and
+Windows will show warnings the first time. The steps below show how to get past them. The program does not need
+administrator rights.
+:::
+
+[1]{.step-number} **Keep the download.** Your browser may say the file "is not commonly downloaded" or "could be dangerous".
+
+- *Edge*: hover over the download → **⋯** → **Keep** → **Show more** → **Keep anyway**.
+- *Chrome*: **Download anyway** (or **Keep**).
+
+[2]{.step-number} **Run the installer.** Double-click `SqueakID_instalador.exe`. If a blue window says
+**"Windows protected your PC"** (in Spanish: *"Windows protegió su PC"*), click **More info** (*Más información*) and then
+**Run anyway** (*Ejecutar de todas formas*).
+
+[3]{.step-number} **Install only for you.** If it asks who to install it for, choose **Install for me only**
+(*Instalar solo para mí*). This does not need an administrator password.
+
+[4]{.step-number} **Finish.** Accept the suggested folder, tick **Create a desktop shortcut** if you want one, press
+**Install** (one or two minutes) and then **Finish** with *Open SqueakID* ticked.
+
+[5]{.step-number} **Open it.** Find **SqueakID** in the Start menu or on the desktop. The first time it can take up to a
+minute to open while it loads the models. To try it, analyse a short recording with **Count 50-kHz calls** (see
+[How to use it](usage.qmd)).
+
+### Update or uninstall
+
+- **Update:** download the new installer from the same link and run it. It replaces the old version; there is no need to
+  uninstall first. Versions before 0.6.0 were called "Analizar VUS"; the new installer replaces them.
+- **Uninstall:** Windows *Settings → Apps → SqueakID → Uninstall*. Results saved in other folders are not deleted.
+
+### If something goes wrong
+
+| Problem | What to do |
+|---|---|
+| The antivirus deletes or blocks the installer | A common false alarm with packaged Python programs. Restore the file from the antivirus quarantine or ask your IT staff to allow it. |
+| The download link gives "404" | A new version is being built (it takes about 15 minutes). Try again later. |
+| The program closes or runs out of memory with long recordings | Close other programs, analyse only the first minutes, or use a computer with more RAM. |
+
+## For R users
+
+The same analysis engine is available as the R package **usvtools**, which also includes a version of the interface that runs
+in the web browser. It works on Windows, macOS and Linux.
+
+```r
+# 1. install the package (once)
+install.packages("remotes")
+remotes::install_github("maRce10/SqueakID", subdir = "usvtools")
+
+# 2. install Python and PyTorch in a private environment, and the models (once per computer, about 1.2 GB)
+usvtools::usv_install()          # use usv_install(gpu = TRUE) for an NVIDIA graphics card
+usvtools::usv_install_models()   # downloads the models from the latest release
+usvtools::usv_check()            # checks that everything is in place
+
+# 3. analyse
+usvtools::usv_detect("folder/with/recordings", "folder/for/results", analysis = "count50_22", bedding = FALSE)
+usvtools::usv_app()              # the interface, in the web browser
+```
+
+See [How to use it](usage.qmd#from-r) for all the options.
+
+## About
+
+SqueakID was developed at the Centro de Investigación en Neurociencias (Neuroscience Research Center) of the Universidad de
+Costa Rica. The models were trained on recordings annotated call by call by trained observers
+([how the models were trained](training.qmd)). Source code, models and training scripts are in the
+[GitHub repository](https://github.com/maRce10/SqueakID).

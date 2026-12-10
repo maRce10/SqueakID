@@ -1,0 +1,6 @@
+setting,recall,precision,subtype_accuracy,balanced_accuracy,kappa,detected_and_correct
+Accurate (4 models),0.9358,0.9077,0.8446,0.6728,0.7686,0.7904
+"Fast (1 model, copy 1)",0.9296,0.8916,0.8335,0.6731,0.7524,0.7748
+"Fast (1 model, copy 2)",0.9351,0.8898,0.8229,0.6581,0.7378,0.7695
+"Fast (1 model, copy 3)",0.939,0.8897,0.8281,0.6502,0.7435,0.7775
+"Fast (1 model, copy 4)",0.9229,0.893,0.824,0.6477,0.7378,0.7605

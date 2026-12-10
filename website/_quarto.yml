@@ -1,0 +1,47 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - data/*.csv
+
+execute:
+  echo: false
+  warning: false
+  message: false
+
+website:
+  title: "SqueakID"
+  description: "Automatic detection, counting and classification of rat ultrasonic vocalizations"
+  site-url: https://marce10.github.io/SqueakID/
+  repo-url: https://github.com/maRce10/SqueakID
+  page-navigation: true
+  navbar:
+    background: "#ffffff"
+    foreground: "#408AB4"
+    left:
+      - href: index.qmd
+        text: Home
+      - href: usage.qmd
+        text: How to use it
+      - href: training.qmd
+        text: Training
+      - href: performance.qmd
+        text: Performance
+      - href: runtime.qmd
+        text: Running time
+    right:
+      - icon: github
+        href: https://github.com/maRce10/SqueakID
+        aria-label: GitHub repository
+  page-footer:
+    center: "Centro de Investigación en Neurociencias, Universidad de Costa Rica"
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    fig-align: center
+    code-copy: true
+    fig-dpi: 300

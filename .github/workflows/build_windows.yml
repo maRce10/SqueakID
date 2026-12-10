@@ -1,0 +1,81 @@
+# Builds the "SqueakID" Windows installer (PyInstaller + Inno Setup) on a GitHub Windows runner.
+# Result: GitHub Release v<AppVersion> (version from usv_app/setup.iss) with SqueakID_instalador.exe,
+# plus a 30-day artifact on the run page. Rebuilding the same version replaces the .exe in that release.
+name: build-windows-installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ["usv_app/**", "usvtools/inst/python/**", "usvtools/dist/modelos_usv/**", ".github/workflows/build_windows.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: usv_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy scipy pandas soundfile openpyxl pyinstaller
+      - name: Models folder (usv_app/modelos is a symlink in the repo)
+        shell: pwsh
+        run: |
+          if (Test-Path modelos) { Remove-Item modelos -Force -Recurse }
+          Copy-Item ..\usvtools\dist\modelos_usv -Destination modelos -Recurse
+          Get-ChildItem modelos | Select-Object Name, Length
+      - name: Build program (PyInstaller)
+        run: pyinstaller usv_gui.spec --noconfirm --clean
+      - name: Self-test of the built program (engine, all models, both analyses)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\SqueakID\SqueakID.exe -ArgumentList "--selftest","selftest.txt" -Wait -PassThru
+          Get-Content selftest.txt
+          if ($p.ExitCode -ne 0 -or -not (Select-String -Path selftest.txt -Pattern '^OK' -Quiet)) { throw "self-test failed" }
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" setup.iss
+      - name: Models zip (for the R package, usv_install_models())
+        shell: pwsh
+        run: Compress-Archive -Path modelos\* -DestinationPath modelos_usv.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SqueakID_instalador
+          path: usv_app/instalador/SqueakID_instalador.exe
+          retention-days: 30
+      - name: App version (from setup.iss)
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path setup.iss -Pattern '^AppVersion=(.+)$').Matches[0].Groups[1].Value.Trim()
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: SqueakID ${{ steps.ver.outputs.version }} (instalador para Windows)
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: |
+            usv_app/instalador/SqueakID_instalador.exe
+            usv_app/modelos_usv.zip
+          body: |
+            Instalador para Windows 10/11 (64 bits) del programa **SqueakID**: detección y clasificación automática de vocalizaciones ultrasónicas de 50 kHz de ratas.
+
+            1. Descargue **SqueakID_instalador.exe** (abajo, en *Assets*).
+            2. Haga doble clic. Si Windows muestra "Windows protegió su PC": **Más información** → **Ejecutar de todas formas**.
+            3. Escoja **Instalar solo para mí** y siga los pasos.
+
+            Instrucciones completas: https://github.com/${{ github.repository }}/blob/master/usv_app/README.md#instalación
+
+            Compilado del commit ${{ github.sha }}.

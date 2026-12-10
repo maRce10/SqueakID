@@ -1,0 +1,70 @@
+---
+title: "Running time"
+subtitle: "How long each analysis takes"
+---
+
+```{r setup}
+library(ggplot2); library(knitr)
+INK <- "#555555"; HWC <- c("#257de0", "#f47230", "#00b894")
+rt <- read.csv("data/runtime.csv")
+hw <- unique(rt$hardware); names(HWC) <- hw[seq_along(hw)]; HWC <- HWC[seq_along(hw)]
+an <- c("Count 50-kHz calls", "Count 22-kHz calls", "Classify 50-kHz calls")
+rt$analysis <- factor(rt$analysis, rev(an)); rt$hardware <- factor(rt$hardware, hw)
+th <- theme_minimal(base_size = 13) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(colour = "#e6e6e6"),
+        axis.text = element_text(colour = INK), axis.title = element_text(colour = INK), legend.text = element_text(colour = INK),
+        legend.title = element_blank(), legend.position = "top", legend.justification = "left")
+cpu <- rt$cpu[1]; gpu <- rt$gpu[rt$gpu != "" & !is.na(rt$gpu)][1]
+fmt <- function(s) ifelse(s < 60, sprintf("%.0f s", s), sprintf("%.1f min", s / 60))
+nthr <- max(as.integer(gsub("\\D", "", hw)), na.rm = TRUE)
+```
+
+How long an analysis takes grows with the length of the recordings. Counting is fast on any computer; classifying is slower
+because it runs larger models and examines every call.
+
+## Measured times
+
+We timed every analysis on the same 5-minute piece of a 250-kHz recording, in three set-ups: the processor using only
+4 threads (similar to an ordinary office or lab computer), the processor using all its threads, and a graphics card (only
+available from R). Times are shown as **minutes of computing per hour of recording**.
+
+```{r}
+#| fig-width: 8
+#| fig-height: 3.8
+#| fig-cap: "Minutes of computing needed per hour of recording."
+rt$hw_rev <- factor(rt$hardware, rev(hw))
+ggplot(rt, aes(minutes_per_hour_of_audio, analysis, fill = hw_rev)) +
+  geom_col(position = position_dodge(width = 0.82), width = 0.75) +
+  geom_text(aes(label = sprintf("%.1f", minutes_per_hour_of_audio)), position = position_dodge(width = 0.82), hjust = -0.2, size = 3.2, colour = INK) +
+  scale_fill_manual(values = HWC, breaks = hw) + scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(x = "Minutes of computing per hour of recording", y = NULL) + th
+```
+
+```{r}
+t15 <- reshape(transform(rt[, c("analysis", "hardware")], t = fmt(rt$run_s * 3)), idvar = "analysis", timevar = "hardware", direction = "wide")
+names(t15) <- sub("^t\\.", "", names(t15)); t15 <- t15[match(an, t15$analysis), ]; names(t15)[1] <- "Analysis"
+kable(t15, row.names = FALSE, caption = "Time to analyse one 15-minute recording (without the start-up time).")
+```
+
+Opening the program the first time can take up to a minute while it loads; after that, loading the models takes less than a
+second per run.
+
+
+Computer used: `r cpu` processor (`r nthr` threads)`r if (!is.na(gpu)) paste0(" and ", gpu, " graphics card") else ""`. Using more
+processor threads helps little, because part of the work (reading the audio and making the spectrogram) uses one thread. A typical
+laptop is slower than this computer: expect up to about twice the times shown. While
+it works, the program shows the estimated time left.
+
+## What makes it faster or slower
+
+- **The analysis.** Counting 50- or 22-kHz calls takes a fraction of the time of classifying. If you only need the number of calls
+  per minute, count instead of classifying.
+- **Combined analyses** (for example, classify 50 kHz and count 22 kHz) take the sum of their parts.
+- **A graphics card.** The Windows program uses the processor. The R package can use an NVIDIA graphics card
+  (`usv_install(gpu = TRUE)`), which makes classification several times faster.
+- **Number of calls.** Classification time grows with the number of calls, because each call is examined individually.
+  Counting time depends almost only on the length of the recording.
+- **Format conversion.** Homogenizing a recording to 250 kHz takes a few seconds per minute of audio and is done only once.
+- **Memory.** Each recording is loaded completely into memory: one hour of a single-channel recording at 250 kHz needs about
+  4 GB of RAM while it is analysed (more for multichannel files). For very long recordings, analyse only the first minutes or split
+  them.

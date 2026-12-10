@@ -1,0 +1,10 @@
+analysis,load_s,run_s,calls,hardware,cpu,gpu,audio_minutes,minutes_per_hour_of_audio
+Count 50-kHz calls,0.01,16.56,166,"Processor, 4 threads",13th Gen Intel(R) Core(TM) i9-13900K,,5.0,3.31
+Count 22-kHz calls,0.01,16.43,0,"Processor, 4 threads",13th Gen Intel(R) Core(TM) i9-13900K,,5.0,3.29
+Classify 50-kHz calls,0.12,52.94,170,"Processor, 4 threads",13th Gen Intel(R) Core(TM) i9-13900K,,5.0,10.59
+Count 50-kHz calls,0.01,14.94,166,"Processor, all 32 threads",13th Gen Intel(R) Core(TM) i9-13900K,,5.0,2.99
+Count 22-kHz calls,0.01,14.74,0,"Processor, all 32 threads",13th Gen Intel(R) Core(TM) i9-13900K,,5.0,2.95
+Classify 50-kHz calls,0.11,46.62,170,"Processor, all 32 threads",13th Gen Intel(R) Core(TM) i9-13900K,,5.0,9.32
+Count 50-kHz calls,0.17,1.3,166,Graphics card,13th Gen Intel(R) Core(TM) i9-13900K,NVIDIA RTX A5000,5.0,0.26
+Count 22-kHz calls,0.12,1.26,0,Graphics card,13th Gen Intel(R) Core(TM) i9-13900K,NVIDIA RTX A5000,5.0,0.25
+Classify 50-kHz calls,0.23,3.07,170,Graphics card,13th Gen Intel(R) Core(TM) i9-13900K,NVIDIA RTX A5000,5.0,0.61

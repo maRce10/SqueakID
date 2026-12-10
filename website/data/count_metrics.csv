@@ -1,0 +1,6 @@
+call_type,condition,filter,recordings,annotated_calls,detections,recall,precision,f1,count_r,count_ccc
+50 kHz,without bedding,installed,4,1166,1364,0.8851,0.7566,0.8158,0.985,0.9618
+50 kHz,without bedding,confidence filter only (before v0.5.0),4,1166,1507,0.8979,0.6948,0.7834,0.9834,0.9178
+50 kHz,with bedding,installed,29,3916,4061,0.9331,0.8998,0.9161,0.9994,0.999
+22 kHz,without bedding,installed,4,46,53,0.913,0.7925,0.8485,0.9738,0.9655
+22 kHz,with bedding,installed,11,14,8,0.2143,0.375,0.2727,0.313,0.2577

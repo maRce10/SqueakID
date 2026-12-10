@@ -1,0 +1,10 @@
+# local link to usvtools/dist/modelos_usv (the Windows build copies the models itself)
+usv_app/modelos
+usv_app/build/
+usv_app/dist/
+usv_app/instalador/
+__pycache__/
+.Rproj.user
+.Rhistory
+.RData
+.DS_Store

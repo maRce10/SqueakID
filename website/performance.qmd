@@ -1,0 +1,231 @@
+---
+title: "Performance"
+subtitle: "How well the program agrees with trained people, on recordings it never saw"
+---
+
+```{r setup}
+library(ggplot2); library(knitr)
+BLUE <- "#257de0"; ORANGE <- "#f47230"; INK <- "#555555"
+COND <- c("with bedding" = BLUE, "without bedding" = ORANGE)
+th <- theme_minimal(base_size = 13) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = "#e6e6e6"),
+        axis.text = element_text(colour = INK), axis.title = element_text(colour = INK), legend.text = element_text(colour = INK),
+        legend.title = element_blank(), legend.position = "top", legend.justification = "left",
+        strip.text = element_text(colour = INK, face = "bold"))
+pct <- function(x) sprintf("%.0f %%", 100 * x)
+cm <- read.csv("data/count_metrics.csv"); cr <- read.csv("data/count_per_recording.csv")
+km <- read.csv("data/classifier_metrics.csv"); ks <- read.csv("data/classifier_per_subtype.csv")
+kc <- read.csv("data/classify_counts.csv"); kc <- kc[kc$source %in% c("observed", "predicted_fast"), ]
+kc$source[kc$source == "predicted_fast"] <- "predicted"
+ccc <- function(x, y) 2 * cov(x, y) * (length(x) - 1) / length(x) / (var(x) * (length(x) - 1) / length(x) + var(y) * (length(y) - 1) / length(y) + (mean(x) - mean(y))^2)
+```
+
+## How performance was measured
+
+Every number on this page comes from **test recordings**: recordings that were set aside before training and never used to
+build or tune the models ([how the data were split](training.qmd#training-and-test-recordings)). In each of them, trained people
+had marked every call. We ran the program exactly as a user would and compared its output with the people's annotations.
+
+A detection counts as **correct** when it overlaps a call marked by a person by at least half of their combined duration, and
+each annotated call can be matched by only one detection. From these matches:
+
+| Measure | Question it answers | Example |
+|---|---|---|
+| **Recall** | Of the calls that are really there, what share does the program find? | 93 % = it misses 7 of every 100 calls |
+| **Precision** | Of the program's detections, what share are real calls? | 90 % = 10 of every 100 detections are not calls |
+| **F1** | One score combining recall and precision (0 to 1; 1 = perfect) | 0.92 |
+| **Count agreement** | Do the program's counts per recording match the people's? Measured with the concordance correlation coefficient (CCC): 1 means all recordings lie exactly on the diagonal of the plots below | 0.99 |
+| **Subtype accuracy** | Of the calls found, what share get the same subtype the person gave? | 83 % |
+
+For many studies the **count per recording** is what matters. Missed calls and false detections partly cancel out, so counts can
+agree very well even when recall and precision are not perfect.
+
+## Counting 50-kHz calls
+
+```{r}
+x <- subset(cm, call_type == "50 kHz" & filter == "installed"); x <- x[order(x$condition), ]
+kable(data.frame(Recordings = paste0(tools::toTitleCase(x$condition), " (", x$recordings, ")"),
+                 `Calls annotated` = format(x$annotated_calls, big.mark = ","), Recall = pct(x$recall), Precision = pct(x$precision),
+                 F1 = sprintf("%.2f", x$f1), `Count agreement (CCC)` = sprintf("%.2f", x$count_ccc), check.names = FALSE),
+      align = "lrrrrr")
+```
+
+Each dot is one test recording; dots on the dashed line are perfect counts.
+
+```{r}
+#| fig-width: 6.5
+#| fig-height: 6
+#| fig-cap: "50-kHz calls per test recording, counted by people and by the program."
+d <- subset(cr, call_type == "50 kHz"); m <- max(c(d$observed, d$predicted)) * 1.04
+ggplot(d, aes(observed, predicted, colour = condition)) +
+  geom_abline(slope = 1, intercept = 0, colour = "#999999", linewidth = 0.4, linetype = 2) +
+  geom_point(size = 2.6, alpha = 0.85) + scale_colour_manual(values = COND) +
+  coord_equal(xlim = c(0, m), ylim = c(0, m)) +
+  labs(x = "50-kHz calls counted by people", y = "50-kHz calls counted by the program") + th
+```
+
+**Without bedding**, the counter adds the [false-positive filter](training.qmd#the-false-positive-filter), which removes doubtful
+detections:
+
+```{r}
+x <- subset(cm, call_type == "50 kHz" & condition == "without bedding")
+kable(data.frame(Filter = c("installed" = "With the false-positive filter (current)", "confidence filter only (before v0.5.0)" = "Without it (versions before 0.5.0)")[x$filter],
+                 Recall = pct(x$recall), Precision = pct(x$precision), F1 = sprintf("%.2f", x$f1), `Count agreement (CCC)` = sprintf("%.2f", x$count_ccc),
+                 check.names = FALSE), row.names = FALSE, align = "lrrrr")
+```
+
+The remaining extra detections without bedding come almost entirely from two recordings, which may contain calls that were not
+annotated. With only four test recordings in this environment, these numbers are less precise than those with bedding.
+
+## Counting 22-kHz calls
+
+```{r}
+x <- subset(cm, call_type == "22 kHz"); x <- x[order(x$condition, decreasing = TRUE), ]
+kable(data.frame(Recordings = paste0(tools::toTitleCase(x$condition), " (", x$recordings, ")"), `Calls annotated` = x$annotated_calls,
+                 Recall = pct(x$recall), Precision = pct(x$precision), F1 = sprintf("%.2f", x$f1), check.names = FALSE), align = "lrrrr")
+```
+
+```{r}
+#| fig-width: 6.5
+#| fig-height: 6
+#| fig-cap: "22-kHz calls per test recording, counted by people and by the program."
+d <- subset(cr, call_type == "22 kHz"); m <- max(c(d$observed, d$predicted)) * 1.06
+ggplot(d, aes(observed, predicted, colour = condition)) +
+  geom_abline(slope = 1, intercept = 0, colour = "#999999", linewidth = 0.4, linetype = 2) +
+  geom_point(size = 2.6, alpha = 0.85) + scale_colour_manual(values = COND) +
+  coord_equal(xlim = c(0, m), ylim = c(0, m)) +
+  labs(x = "22-kHz calls counted by people", y = "22-kHz calls counted by the program") + th
+```
+
+::: {.callout-warning}
+## 22-kHz calls on bedding
+Without bedding the 22-kHz counter works well. **With bedding it is not reliable**: the test recordings with bedding contain
+only 14 annotated 22-kHz calls, and the counter found 3 of them. There were also very few examples to train it (65). This is why
+the program shows a caution when 22-kHz calls are counted in recordings marked as having bedding. If you need them, check every
+detection in Raven.
+:::
+
+## Classifying 50-kHz calls into subtypes
+
+The classifier was tested on the 18 test recordings of the subtype set (home cage with bedding; the only set with subtype
+annotations).
+
+```{r}
+x <- km[2, ]
+kable(data.frame(Recall = pct(x$recall), Precision = pct(x$precision), `Subtype accuracy` = pct(x$subtype_accuracy),
+                 `Cohen's kappa` = sprintf("%.2f", x$kappa), check.names = FALSE), align = "rrrr")
+```
+
+*Cohen's kappa* measures subtype agreement after discounting the agreement expected by chance (0 = chance, 1 = perfect; above 0.6
+is usually considered substantial).
+
+### Number of calls per recording
+
+```{r}
+tot <- aggregate(n ~ recording + source, kc, sum)
+w <- reshape(tot, idvar = "recording", timevar = "source", direction = "wide"); w[is.na(w)] <- 0
+cc <- ccc(w$n.observed, w$n.predicted)
+```
+
+The classifier also finds about as many calls per recording as the people did (count agreement CCC = `r sprintf("%.3f", cc)`).
+
+```{r}
+#| fig-width: 6.5
+#| fig-height: 6
+#| fig-cap: "50-kHz calls per test recording, counted by people and found by the classifier."
+m <- max(c(w$n.observed, w$n.predicted)) * 1.04
+ggplot(w, aes(n.observed, n.predicted)) +
+  geom_abline(slope = 1, intercept = 0, colour = "#999999", linewidth = 0.4, linetype = 2) +
+  geom_point(size = 2.6, colour = BLUE, alpha = 0.85) + coord_equal(xlim = c(0, m), ylim = c(0, m)) +
+  labs(x = "50-kHz calls counted by people", y = "50-kHz calls found by the classifier") + th
+```
+
+### Proportion of each subtype per recording
+
+Many studies compare the **proportion** of each subtype between groups of animals. Each panel is one subtype; each dot is one
+test recording: the share of its calls that people gave that subtype (horizontal) and the share the program gave it (vertical).
+Recordings with fewer than 20 calls are left out, because with so few calls a single call changes the shares a lot (for example,
+1 call of 1 is 100 %).
+
+```{r}
+p <- merge(kc, aggregate(n ~ recording + source, kc, sum), by = c("recording", "source"), suffixes = c("", "_tot"))
+p$prop <- p$n / p$n_tot
+full <- expand.grid(recording = unique(kc$recording), subtype = unique(kc$subtype), source = unique(kc$source), stringsAsFactors = FALSE)
+p <- merge(full, p[, c("recording", "subtype", "source", "prop")], all.x = TRUE); p$prop[is.na(p$prop)] <- 0
+pw <- reshape(p, idvar = c("recording", "subtype"), timevar = "source", direction = "wide")
+nobs <- tapply(kc$n[kc$source == "observed"], kc$recording[kc$source == "observed"], sum); keep <- names(nobs)[nobs >= 20]
+pw <- pw[pw$recording %in% keep, ]
+ord <- names(sort(tapply(pw$prop.observed, pw$subtype, mean), decreasing = TRUE)); pw$subtype <- factor(pw$subtype, ord)
+pc <- sapply(split(pw, pw$subtype), function(z) ccc(z$prop.observed, z$prop.predicted))
+```
+
+```{r}
+#| fig-width: 10
+#| fig-height: 5.6
+#| fig-cap: "Share of each subtype in each test recording, according to people and to the program."
+pw$panel <- factor(sprintf("%s (CCC %.2f)", pw$subtype, pc[as.character(pw$subtype)]), sprintf("%s (CCC %.2f)", ord, pc[ord]))
+ggplot(pw, aes(prop.observed, prop.predicted)) +
+  geom_abline(slope = 1, intercept = 0, colour = "#999999", linewidth = 0.3, linetype = 2) +
+  geom_point(size = 1.8, colour = BLUE, alpha = 0.85) + facet_wrap(~panel, ncol = 4, scales = "free") +
+  scale_x_continuous(labels = scales::percent, limits = c(0, NA)) + scale_y_continuous(labels = scales::percent, limits = c(0, NA)) +
+  labs(x = "Share of calls (people)", y = "Share of calls (program)") + th + theme(panel.spacing = unit(1.1, "lines"))
+```
+
+```{r}
+#| fig-width: 7.5
+#| fig-height: 4.6
+#| fig-cap: "Share of each subtype in all test recordings together."
+po <- aggregate(n ~ subtype + source, kc, sum)
+po$share <- ave(po$n, po$source, FUN = function(v) v / sum(v))
+po$who <- factor(ifelse(po$source == "observed", "People", "Program"), c("People", "Program"))
+po$subtype <- factor(po$subtype, rev(ord))
+ggplot(po, aes(share, subtype, fill = who)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.72) +
+  scale_fill_manual(values = c("People" = BLUE, "Program" = ORANGE)) + scale_x_continuous(labels = scales::percent) +
+  labs(x = "Share of all test calls", y = NULL) + th + theme(panel.grid.major.y = element_blank())
+```
+
+The share of each subtype in all test recordings together is very close between the program and the people. Per recording, the
+common subtypes (*trill*, *flat*) agree closely; rare subtypes, which make up a few percent of the calls, scatter more because a
+handful of calls changes their share a lot.
+
+### Which subtypes are hardest
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4
+#| fig-cap: "Share of the calls of each subtype (annotated by people) that the program found and labelled with the same subtype."
+ks$subtype <- factor(ks$subtype, ks$subtype[order(ks$detected_and_correct)])
+ggplot(ks, aes(detected_and_correct, subtype)) + geom_col(fill = BLUE, width = 0.68) +
+  geom_text(aes(label = pct(detected_and_correct)), hjust = -0.15, size = 3.4, colour = INK) +
+  scale_x_continuous(labels = scales::percent, limits = c(0, 1.08), breaks = seq(0, 1, 0.25)) +
+  labs(x = "Found and correctly classified", y = NULL) + th + theme(panel.grid.major.y = element_blank())
+```
+
+The common subtypes (*trill*, *flat*, *step-trills trills*, *complex*) are recognized well. The composite subtypes
+*complex-flat* and *complex-trills* are the hardest: they are rare and look like neighbouring subtypes, and trained people do
+not always agree on them either. Results for rare composite subtypes should be interpreted with caution.
+
+::: {.callout-note collapse="true"}
+## One model or four?
+Versions before 0.6.0 offered an "accurate" setting that averaged four copies of the classifier. It was barely better
+(subtype accuracy `r pct(km$subtype_accuracy[1])` against `r pct(km$subtype_accuracy[2])`, kappa `r sprintf("%.2f", km$kappa[1])`
+against `r sprintf("%.2f", km$kappa[2])`) and took about four times longer, so the program now uses a single copy.
+:::
+
+## Summary
+
+```{r}
+g <- function(ct, cond) subset(cm, call_type == ct & condition == cond & filter == "installed")
+a <- g("50 kHz", "with bedding"); b <- g("50 kHz", "without bedding"); c22 <- g("22 kHz", "without bedding"); d22 <- g("22 kHz", "with bedding")
+kable(data.frame(
+  Analysis = c("Count 50 kHz", "Count 50 kHz", "Count 22 kHz", "Count 22 kHz", "Classify 50 kHz"),
+  Environment = c("with bedding", "without bedding", "without bedding", "with bedding", "with bedding"),
+  Recall = pct(c(a$recall, b$recall, c22$recall, d22$recall, km$recall[2])),
+  Precision = pct(c(a$precision, b$precision, c22$precision, d22$precision, km$precision[2])),
+  `Count agreement` = c(sprintf("%.2f", c(a$count_ccc, b$count_ccc, c22$count_ccc)), "—", sprintf("%.2f", cc)),
+  Use = c("✓", "✓ (fewer test data)", "✓", "⚠ check in Raven", paste0("✓ subtype accuracy ", pct(km$subtype_accuracy[2]))),
+  check.names = FALSE), align = "llrrrl")
+```
+
+The classifier was only tested on recordings with bedding, the only ones with subtype annotations.

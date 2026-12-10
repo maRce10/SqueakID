@@ -1,0 +1,65 @@
+usvtools: detección y clasificación automática de vocalizaciones ultrasónicas de 50 kHz de ratas (y conteo de las de 22 kHz)
+Proyecto C3188, Centro de Investigación en Neurociencias, Universidad de Costa Rica
+
+INSTALACIÓN (una sola vez por computadora, con internet)
+ 1. Instale R (https://cran.r-project.org) y, si lo desea, RStudio.
+ 2. Descomprima esta carpeta en la computadora (por ejemplo en Documentos).
+ 3. Abra INSTALAR.R en RStudio y presione "Source" (o en R: setwd("ruta/de/esta/carpeta"); source("INSTALAR.R")).
+    La instalación descarga Python y PyTorch (cerca de 1 GB) y tarda entre 5 y 20 minutos.
+ 4. Al terminar aparece en el escritorio el acceso directo "SqueakID".
+
+USO
+ 1. Doble clic en "SqueakID". Se abre una ventana negra (no la cierre) y el programa en el navegador.
+ 2. Escoja las grabaciones (archivos o una carpeta completa; wav, flac o aiff a 250 kHz). El programa revisa en ese
+    momento la frecuencia de muestreo. Si alguna no está a 250 kHz, avisa: presione "Homogeneizar ahora" (o el botón
+    "Homogeneizar (convertir a 250 kHz)"). Siga cuando el mensaje esté en verde (ver FORMATO).
+ 3. Escoja la carpeta donde guardar los resultados.
+ 4. Escoja el análisis: contar VUS de 50 kHz, contar VUS de 22 kHz, contar las dos, clasificar VUS de 50 kHz en
+    subtipos, o clasificar VUS de 50 kHz y contar VUS de 22 kHz. Cada contador tarda cerca de 1 min por grabación de
+    15 min sin tarjeta gráfica; clasificar, unos 2,5 min. Marque "Las grabaciones tienen burucha" si corresponde (el contador de 22 kHz tiene un desempeño
+    pobre con burucha y el programa lo advierte). Escoja si quiere solo las anotaciones o también el resumen,
+    y el formato de las tablas: Excel (.xlsx, por defecto) o CSV.
+ 5. Presione "Analizar". Al terminar puede cerrar el navegador.
+
+FORMATO DE LAS GRABACIONES
+ - Los modelos se entrenaron con grabaciones a 250 kHz (espectrograma de 15 a 120 kHz).
+ - Formatos: wav, flac, aiff (también w64, rf64). Cualquier profundidad de bits y duración.
+ - Solo se analizan grabaciones a 250 kHz, la frecuencia de todas las grabaciones de entrenamiento. Si alguna está a
+   otra frecuencia, no se analiza nada hasta homogeneizarlas.
+ - Homogeneizar (botón del programa, o usv_homogenize() en R) guarda una copia a 250 kHz (primer canal, FLAC) de cada
+   grabación que no está a 250 kHz, en una subcarpeta "convertidas_250kHz" junto al original, con conversion.csv.
+   Los originales no se modifican; al analizar se usan las copias automáticamente. Mínimo 150 kHz.
+ - Por debajo de 230 kHz falta parte de la banda (p. ej. sobre 96 kHz a 192 kHz) y se pueden perder llamadas muy
+   agudas aunque se homogeneice: interprete esos resultados con cautela y, de ser posible, grabe a 250 kHz.
+ - Grabaciones de varios canales: se analiza el primer canal (no hace falta convertirlas).
+
+RESULTADOS (en la carpeta escogida)
+ <grabación>.Table.1.selections.txt  tabla de selección de Raven: una fila por vocalización con su subtipo (solo encabezados si no hay)
+ all_calls.xlsx                        todas las vocalizaciones de todas las grabaciones
+ subtype_counts.xlsx                   número de vocalizaciones de cada subtipo por grabación (opción resumen)
+ subtype_proportions.xlsx              proporción de cada subtipo por grabación (opción resumen)
+ call_counts.xlsx                      número de VUS y VUS por minuto por grabación (contar VUS de 50 kHz + resumen)
+ resumen_50_y_22kHz.xlsx               VUS de 50 y de 22 kHz por grabación y por minuto (cuando se analizan las dos)
+ *22kHz*                              lo mismo para las VUS de 22 kHz (<grabación>.22kHz.Table.1.selections.txt,
+                                      all_calls_22kHz.xlsx, call_counts_22kHz.xlsx; ADVERTENCIA_22kHz.txt si hay burucha)
+ ajustes_de_formato.xlsx               grabaciones analizadas a partir de su copia a 250 kHz y de varios canales
+ Todos los resultados llevan el nombre y la ruta de la grabación original (también si se analizó su copia a 250 kHz;
+ los tiempos son los mismos).
+ errors.xlsx                           grabaciones que no se pudieron analizar (si las hay)
+
+DESEMPEÑO (18 grabaciones independientes): clasificar detecta el 93% de las vocalizaciones; el 89% de las
+detecciones son vocalizaciones reales; subtipo correcto en el 83% (flat 80%, trill 84%, subtipos compuestos 32-73%).
+Las proporciones de subtipos por grabación coinciden en un 95% con la clasificación manual (mediana).
+Contar VUS de 50 kHz (detector liviano, un solo modelo para grabaciones con y sin burucha): F1 0,92 en C3188,
+0,90 en grabaciones con burucha y 0,82 en grabaciones sin burucha (campo abierto) de otro proyecto. Si la casilla
+"Las grabaciones tienen burucha" no está marcada, el contador de 50 kHz aplica un filtro de falsos positivos
+(regresión logística con 24 medidas de cada detección, como el Random Forest de ohun): sin burucha el F1 pasa de
+0,78 a 0,82; con burucha no mejoraba y no se aplica.
+Contar VUS de 22 kHz: F1 0,85 en grabaciones sin burucha; desempeño pobre con burucha (F1 0,27). Marque "Las
+grabaciones tienen burucha" si corresponde: el programa muestra una precaución cuando el análisis incluye las de 22 kHz.
+Los subtipos compuestos poco frecuentes deben interpretarse con cautela.
+
+Uso desde R:  usvtools::usv_check_format("carpeta/con/grabaciones")        # frecuencia de cada grabación y qué falta
+              usvtools::usv_homogenize("carpeta/con/grabaciones")          # copias a 250 kHz de las que no lo están
+              usvtools::usv_detect("carpeta/con/grabaciones", "carpeta/resultados", summary = TRUE)
+              usvtools::usv_detect("carpeta/con/grabaciones", "carpeta/resultados", analysis = "count50_22", bedding = FALSE)
