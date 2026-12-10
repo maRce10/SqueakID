@@ -4,7 +4,13 @@
 \alias{usv_app}
 \title{Point-and-click interface}
 \usage{
-usv_app(files = NULL, out_dir = NULL, launch.browser = TRUE, port = NULL)
+usv_app(
+  files = NULL,
+  out_dir = NULL,
+  launch.browser = TRUE,
+  port = NULL,
+  language = usv_language()
+)
 }
 \arguments{
 \item{files}{optional recordings already selected when the interface opens.}
@@ -14,6 +20,8 @@ usv_app(files = NULL, out_dir = NULL, launch.browser = TRUE, port = NULL)
 \item{launch.browser}{open the browser automatically.}
 
 \item{port}{port of the local web server (NULL = random).}
+
+\item{language}{\code{"es"} (Spanish), \code{"en"} (English) or \code{"pt"} (Portuguese); it can also be changed in the interface.}
 }
 \description{
 Opens the interface in the web browser: choose recordings (files or a whole folder), the output folder

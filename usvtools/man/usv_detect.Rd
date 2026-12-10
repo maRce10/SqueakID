@@ -34,7 +34,8 @@ given and also written to \code{ADVERTENCIA_22kHz.txt}.}
 \item{summary}{logical; also write the per-recording summary (calls per minute and, when classifying, per subtype).}
 
 \item{table_format}{format of the results tables: "xlsx" (Excel, default) or "csv". The Raven selection tables are
-always tab-separated text.}
+always tab-separated text.
+Column names are in the language set with \code{usv_language()} (Spanish by default).}
 
 \item{recursive}{logical; when \code{files} is a folder, include its subfolders.}
 

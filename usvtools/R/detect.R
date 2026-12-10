@@ -4,7 +4,7 @@
     files <- files[!grepl("/convertidas_250kHz/", files, fixed = TRUE)]   # copies made by usv_homogenize() are found from their originals
   }
   files <- normalizePath(files, winslash = "/", mustWork = TRUE)
-  if (!length(files)) stop("No hay grabaciones (wav, flac o aiff)")
+  if (!length(files)) stop(.tr("No hay grabaciones (wav, flac o aiff)"), call. = FALSE)
   files
 }
 
@@ -60,6 +60,7 @@ usv_homogenize <- function(files, recursive = FALSE, progress = NULL) {
 #' @param summary logical; also write the per-recording summary (calls per minute and, when classifying, per subtype).
 #' @param table_format format of the results tables: "xlsx" (Excel, default) or "csv". The Raven selection tables are
 #'   always tab-separated text.
+#'   Column names are in the language set with \code{usv_language()} (Spanish by default).
 #' @param recursive logical; when \code{files} is a folder, include its subfolders.
 #' @param max_minutes analyze only the first minutes of each recording (NULL = whole recording).
 #' @param progress optional function(i, n, message) called to report progress.
@@ -72,15 +73,12 @@ usv_detect <- function(files, out_dir, analysis = c("classify50", "count50", "co
   analysis <- match.arg(analysis); table_format <- match.arg(table_format)
   chk <- usv_check_format(files, recursive)
   bad <- chk[chk$estado == "no_se_puede", ]; conv <- chk[chk$estado == "convertir", ]
-  if (nrow(bad)) stop(sprintf("%d grabaciones no se pueden analizar (quítelas):\n%s", nrow(bad),
-                              paste0("  ", basename(bad$original), ": ", bad$motivo, collapse = "\n")), call. = FALSE)
-  if (nrow(conv)) stop(sprintf(paste0("%d de %d grabaciones no están a 250 kHz (%s). Los modelos solo analizan grabaciones a 250 kHz: ",
-                                      "homogeneícelas primero con usv_homogenize() (guarda copias a 250 kHz en subcarpetas ",
-                                      "convertidas_250kHz; los originales no se modifican)."),
-                               nrow(conv), nrow(chk), paste(utils::head(basename(conv$original), 5), collapse = ", ")), call. = FALSE)
+  if (nrow(bad)) stop(.tr("{n} grabaciones no se pueden analizar (quítelas de la lista)", n = nrow(bad)), ":\n",
+                      paste0("  ", basename(bad$original), ": ", bad$motivo, collapse = "\n"), call. = FALSE)
+  if (nrow(conv)) stop(.tr("{n} de {t} grabaciones no están a 250 kHz ({l}). Los modelos solo analizan grabaciones a 250 kHz: homogeneícelas primero con usv_homogenize() (guarda copias a 250 kHz en subcarpetas convertidas_250kHz; los originales no se modifican).",
+                           n = nrow(conv), t = nrow(chk), l = paste(utils::head(basename(conv$original), 5), collapse = ", ")), call. = FALSE)
   if (isTRUE(bedding) && grepl("22", analysis))
-    warning("precaución: el contador de VUS de 22 kHz tiene un desempeño pobre en grabaciones con burucha (solo se validó sin ",
-            "burucha: F1 = 0.85; con burucha 0.27). Esos conteos no son confiables: revise las detecciones en Raven.", call. = FALSE)
+    warning(.usv_py()$usv_i18n$tr(.usv_py()$WARN_22_BEDDING), call. = FALSE)
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
   if (is.null(progress)) progress <- function(i, n, msg) message(msg)
   chk <- chk[order(chk$original == chk$analizar), ]        # an original and its 250-kHz copy both given -> analyzed once,

@@ -1,0 +1,137 @@
+# Builds the SqueakID installers for Windows, macOS (Apple silicon and Intel) and Ubuntu on GitHub runners.
+# Each program is tested after it is built (engine, models, languages, window). On master, when all of them pass, they are published in the
+# release v<VERSION> (version in usv_app/usv_gui.py and usv_app/setup.iss) together with the models (modelos_usv.zip, for the R package).
+# Pushes to the branch build-test build and test everything without publishing.
+name: build-installers
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, build-test]
+    paths: ["usv_app/**", "!usv_app/README.md", "!usv_app/captura_interfaz.png", "usvtools/inst/python/**", "usvtools/dist/modelos_usv/**", ".github/workflows/build.yml"]
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, file: SqueakID_instalador.exe, torch: "torch --index-url https://download.pytorch.org/whl/cpu"}
+          - {os: macos-15, file: SqueakID_mac_apple_silicon.dmg, torch: "torch"}
+          - {os: macos-15-intel, file: SqueakID_mac_intel.dmg, torch: "torch==2.2.2 numpy<2"}
+          - {os: ubuntu-22.04, file: SqueakID_ubuntu_amd64.deb, torch: "torch --index-url https://download.pytorch.org/whl/cpu"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check translations and version
+        run: |
+          export PYTHONUTF8=1
+          python tests/check_translations.py
+          v=$(sed -n 's/^VERSION = "\(.*\)".*/\1/p' usv_app/usv_gui.py | tr -d '\r'); grep -q "^AppVersion=$v" usv_app/setup.iss; grep -q "^Version: $v" usvtools/DESCRIPTION
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          set -f; t="${{ matrix.torch }}"; pip install $t
+          if [ "${{ matrix.os }}" = macos-15-intel ]; then pip install "numpy<2" scipy "pandas<3" soundfile openpyxl pyinstaller pillow; else pip install numpy scipy pandas soundfile openpyxl pyinstaller pillow; fi
+      - name: Build program (PyInstaller)
+        working-directory: usv_app
+        run: |
+          cp -r ../usvtools/dist/modelos_usv modelos
+          python -m PyInstaller usv_gui.spec --noconfirm --clean
+      - name: Test the program
+        working-directory: usv_app
+        run: |
+          case "$RUNNER_OS" in
+            Windows) dist/SqueakID/SqueakID.exe --selftest selftest.txt || true ;;
+            macOS) dist/SqueakID.app/Contents/MacOS/SqueakID --selftest selftest.txt || true ;;
+            Linux) sudo apt-get update -q; sudo apt-get install -yq xvfb; xvfb-run -a dist/SqueakID/SqueakID --selftest selftest.txt || true ;;
+          esac
+          cat selftest.txt; grep -q '^OK' selftest.txt
+      - name: Windows installer (Inno Setup)
+        if: runner.os == 'Windows'
+        working-directory: usv_app
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" setup.iss
+          Copy-Item instalador\${{ matrix.file }} ..\${{ matrix.file }}
+      - name: Test the Windows installer as an update of version 0.5.0 ("Analizar VUS")
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/maRce10/rat_vocalization_alcohol/releases/download/v0.5.0/AnalizarVUS_instalador.exe -OutFile old.exe
+          $o = "/VERYSILENT","/SUPPRESSMSGBOXES","/CURRENTUSER","/TASKS=desktopicon"
+          Start-Process .\old.exe -ArgumentList $o -Wait
+          $desk = [Environment]::GetFolderPath("Desktop"); $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
+          if (-not (Test-Path "$desk\Analizar VUS.lnk")) { throw "0.5.0 was not installed" }
+          Start-Process .\${{ matrix.file }} -ArgumentList $o -Wait
+          $apps = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" | Where-Object { $_.DisplayName -match "SqueakID|Analizar" }
+          $apps | Select-Object DisplayName, InstallLocation | Format-List
+          Get-ChildItem $desk, $menu -Recurse -Filter *.lnk | Select-Object FullName | Format-Table -AutoSize
+          if (@($apps).Count -ne 1 -or $apps.DisplayName -notmatch "SqueakID") { throw "there should be one program, SqueakID" }
+          if ((Test-Path "$desk\Analizar VUS.lnk") -or (Test-Path "$menu\Analizar VUS")) { throw "old shortcuts still there" }
+          if (-not (Test-Path "$desk\SqueakID.lnk")) { throw "no SqueakID shortcut" }
+          $p = Start-Process "$($apps.InstallLocation)SqueakID.exe" -ArgumentList "--selftest","$pwd\st.txt" -Wait -PassThru
+          Get-Content st.txt; if (-not (Select-String -Path st.txt -Pattern '^OK' -Quiet)) { throw "the installed program failed" }
+      - name: macOS disk image
+        if: runner.os == 'macOS'
+        working-directory: usv_app
+        run: |
+          mkdir dmg; cp -R dist/SqueakID.app dmg/; ln -s /Applications dmg/Applications
+          codesign --verify --deep dmg/SqueakID.app && echo "signature (ad hoc) ok"
+          for i in 1 2 3 4 5; do hdiutil create -volname SqueakID -srcfolder dmg -ov -format UDZO ../${{ matrix.file }} && break; sleep 10; done
+          hdiutil attach ../${{ matrix.file }} -mountpoint /tmp/sq -nobrowse; /tmp/sq/SqueakID.app/Contents/MacOS/SqueakID --selftest /tmp/st.txt || true; cat /tmp/st.txt; hdiutil detach /tmp/sq; grep -q '^OK' /tmp/st.txt
+      - name: Ubuntu package
+        if: runner.os == 'Linux'
+        working-directory: usv_app
+        run: |
+          ./build_deb.sh "$VERSION" ../${{ matrix.file }}
+          sudo apt-get install -yq ../${{ matrix.file }}; cd /tmp; xvfb-run -a squeakid --selftest /tmp/st.txt || true; cat /tmp/st.txt; grep -q '^OK' /tmp/st.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ matrix.file }}
+          retention-days: 14
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Models zip (for the R package, usv_install_models())
+        id: ver
+        run: |
+          (cd usvtools/dist/modelos_usv && zip -q ../../../out/modelos_usv.zip *); ls -la out
+          echo "version=$(sed -n 's/^VERSION = "\(.*\)".*/\1/p' usv_app/usv_gui.py)" >> "$GITHUB_OUTPUT"
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: SqueakID ${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: out/*
+          body: |
+            **SqueakID** detects, counts and classifies rat ultrasonic vocalizations. Interface in Spanish, English and Portuguese.
+
+            | Computer | File |
+            |---|---|
+            | Windows 10/11 | `SqueakID_instalador.exe` |
+            | Mac with Apple chip (M1 or later) | `SqueakID_mac_apple_silicon.dmg` |
+            | Mac with Intel processor | `SqueakID_mac_intel.dmg` |
+            | Ubuntu 22.04 or later | `SqueakID_ubuntu_amd64.deb` |
+
+            `modelos_usv.zip` is only for the R package.
+
+            Installation steps: https://marce10.github.io/SqueakID/ · Instrucciones en español: https://github.com/${{ github.repository }}/blob/master/usv_app/README.md#instalación

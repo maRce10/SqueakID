@@ -1,0 +1,634 @@
+{
+ "ninguno": {
+  "en": "none",
+  "pt": "nenhum"
+ },
+ "PRECAUCIÓN: el desempeño del contador de VUS de 22 kHz en grabaciones con burucha es pobre. Solo se validó en grabaciones sin burucha (F1 = 0.85); con burucha encontró muy pocas de las llamadas anotadas (F1 = 0.27), así que estos conteos de 22 kHz no son confiables: revise las detecciones en Raven antes de usarlas.": {
+  "en": "CAUTION: the 22-kHz USV counter performs poorly in recordings with bedding. It was only validated in recordings without bedding (F1 = 0.85); with bedding it found very few of the annotated calls (F1 = 0.27), so these 22-kHz counts are not reliable: check the detections in Raven before using them.",
+  "pt": "ATENÇÃO: o desempenho do contador de VUS de 22 kHz em gravações com maravalha é ruim. Ele só foi validado em gravações sem maravalha (F1 = 0.85); com maravalha encontrou muito poucas das chamadas anotadas (F1 = 0.27), portanto estas contagens de 22 kHz não são confiáveis: verifique as detecções no Raven antes de usá-las."
+ },
+ "remuestreada de {a} a {b} Hz": {
+  "en": "resampled from {a} to {b} Hz",
+  "pt": "reamostrada de {a} para {b} Hz"
+ },
+ "Listo": {
+  "en": "Done",
+  "pt": "Pronto"
+ },
+ "Cargando modelos...": {
+  "en": "Loading models...",
+  "pt": "Carregando os modelos..."
+ },
+ "Analizando {f} ({i} de {n})": {
+  "en": "Analysing {f} ({i} of {n})",
+  "pt": "Analisando {f} ({i} de {n})"
+ },
+ "resumen_50_y_22kHz": {
+  "en": "summary_50_and_22kHz",
+  "pt": "resumo_50_e_22kHz"
+ },
+ "no está el detector de VUS de {k} kHz ({f}) en {d}": {
+  "en": "the {k}-kHz USV detector ({f}) is not in {d}",
+  "pt": "o detector de VUS de {k} kHz ({f}) não está em {d}"
+ },
+ "{f}: {hz} Hz (se requieren 250000 Hz: hay que homogeneizar la grabación)": {
+  "en": "{f}: {hz} Hz (250000 Hz needed: the recording must be homogenized)",
+  "pt": "{f}: {hz} Hz (são necessários 250000 Hz: é preciso homogeneizar a gravação)"
+ },
+ "sin información por encima de {k} kHz: pueden perderse llamadas muy agudas": {
+  "en": "no information above {k} kHz: very high-pitched calls may be missed",
+  "pt": "sem informação acima de {k} kHz: chamadas muito agudas podem ser perdidas"
+ },
+ "promedio de los canales": {
+  "en": "average of the channels",
+  "pt": "média dos canais"
+ },
+ "canal {c} de {n}": {
+  "en": "channel {c} of {n}",
+  "pt": "canal {c} de {n}"
+ },
+ "Convirtiendo {f} ({i} de {n})": {
+  "en": "Converting {f} ({i} of {n})",
+  "pt": "Convertendo {f} ({i} de {n})"
+ },
+ "no tiene el canal {c} (tiene {n})": {
+  "en": "it has no channel {c} (it has {n})",
+  "pt": "não tem o canal {c} (tem {n})"
+ },
+ "se analizó la copia a 250 kHz ({a})": {
+  "en": "the 250-kHz copy was analysed ({a})",
+  "pt": "foi analisada a cópia em 250 kHz ({a})"
+ },
+ "{f}: {n} VUS ({s} s)": {
+  "en": "{f}: {n} USVs ({s} s)",
+  "pt": "{f}: {n} VUS ({s} s)"
+ },
+ "ajustes_de_formato": {
+  "en": "format_adjustments",
+  "pt": "ajustes_de_formato"
+ },
+ "{f} tiene más filas de las que caben en Excel: se guarda en CSV": {
+  "en": "{f} has more rows than fit in Excel: saved as CSV",
+  "pt": "{f} tem mais linhas do que cabem no Excel: salvo em CSV"
+ },
+ "Clasificando VUS de 50 kHz": {
+  "en": "Classifying 50-kHz USVs",
+  "pt": "Classificando VUS de 50 kHz"
+ },
+ "Contando VUS de {k} kHz": {
+  "en": "Counting {k}-kHz USVs",
+  "pt": "Contando VUS de {k} kHz"
+ },
+ "{hz} Hz es muy baja (mínimo {m} Hz)": {
+  "en": "{hz} Hz is too low (minimum {m} Hz)",
+  "pt": "{hz} Hz é muito baixa (mínimo {m} Hz)"
+ },
+ "el archivo convertido reemplazaría al original; escoja otra carpeta": {
+  "en": "the converted file would replace the original; choose another folder",
+  "pt": "o arquivo convertido substituiria o original; escolha outra pasta"
+ },
+ "no se puede leer ({e})": {
+  "en": "cannot be read ({e})",
+  "pt": "não pode ser lida ({e})"
+ },
+ "{n} canales: se analiza el canal {c}": {
+  "en": "{n} channels: channel {c} is analysed",
+  "pt": "{n} canais: o canal {c} é analisado"
+ },
+ "datos": {
+  "en": "data",
+  "pt": "dados"
+ },
+ "openpyxl no está instalado: las tablas se guardan en CSV": {
+  "en": "openpyxl is not installed: the tables are saved as CSV",
+  "pt": "openpyxl não está instalado: as tabelas são salvas em CSV"
+ },
+ "(paso {i} de {n})": {
+  "en": "(step {i} of {n})",
+  "pt": "(etapa {i} de {n})"
+ },
+ "ADVERTENCIA_22kHz": {
+  "en": "WARNING_22kHz",
+  "pt": "AVISO_22kHz"
+ },
+ "archivo": {
+  "en": "file",
+  "pt": "arquivo"
+ },
+ "ruta": {
+  "en": "path",
+  "pt": "caminho"
+ },
+ "minutos": {
+  "en": "minutes",
+  "pt": "minutos"
+ },
+ "VUS": {
+  "en": "USVs",
+  "pt": "VUS"
+ },
+ "VUS_por_minuto": {
+  "en": "USVs_per_minute",
+  "pt": "VUS_por_minuto"
+ },
+ "VUS_50kHz": {
+  "en": "USVs_50kHz",
+  "pt": "VUS_50kHz"
+ },
+ "VUS_22kHz": {
+  "en": "USVs_22kHz",
+  "pt": "VUS_22kHz"
+ },
+ "VUS_50kHz_por_minuto": {
+  "en": "USVs_50kHz_per_minute",
+  "pt": "VUS_50kHz_por_minuto"
+ },
+ "VUS_22kHz_por_minuto": {
+  "en": "USVs_22kHz_per_minute",
+  "pt": "VUS_22kHz_por_minuto"
+ },
+ "frecuencia_Hz": {
+  "en": "sampling_rate_Hz",
+  "pt": "frequencia_Hz"
+ },
+ "canales": {
+  "en": "channels",
+  "pt": "canais"
+ },
+ "duracion_s": {
+  "en": "duration_s",
+  "pt": "duracao_s"
+ },
+ "formato": {
+  "en": "format",
+  "pt": "formato"
+ },
+ "listo_para_analizar": {
+  "en": "ready_to_analyse",
+  "pt": "pronto_para_analisar"
+ },
+ "ajuste": {
+  "en": "adjustment",
+  "pt": "ajuste"
+ },
+ "ruta_original": {
+  "en": "original_path",
+  "pt": "caminho_original"
+ },
+ "copia_analizada": {
+  "en": "analysed_copy",
+  "pt": "copia_analisada"
+ },
+ "Listo: {k} de {n} grabaciones analizadas en {m} min ({d}, {w}).": {
+  "en": "Done: {k} of {n} recordings analysed in {m} min ({d}, {w}).",
+  "pt": "Pronto: {k} de {n} gravações analisadas em {m} min ({d}, {w})."
+ },
+ "vocalizaciones ultrasónicas de 50 kHz (detección y subtipos) y de 22 kHz (conteo)": {
+  "en": "50-kHz (detection and subtypes) and 22-kHz (counting) ultrasonic vocalizations",
+  "pt": "vocalizações ultrassônicas de 50 kHz (detecção e subtipos) e de 22 kHz (contagem)"
+ },
+ "1. Grabaciones (wav, flac o aiff; a 250 kHz)": {
+  "en": "1. Recordings (wav, flac or aiff; at 250 kHz)",
+  "pt": "1. Gravações (wav, flac ou aiff; em 250 kHz)"
+ },
+ "{n} grabaciones": {
+  "en": "{n} recordings",
+  "pt": "{n} gravações"
+ },
+ "Agregue las grabaciones: su formato se revisa al agregarlas.": {
+  "en": "Add the recordings: their format is checked when you add them.",
+  "pt": "Adicione as gravações: o formato é verificado ao adicioná-las."
+ },
+ "Homogeneizar (convertir a 250 kHz)": {
+  "en": "Homogenize (convert to 250 kHz)",
+  "pt": "Homogeneizar (converter para 250 kHz)"
+ },
+ "2. Carpeta donde guardar los resultados": {
+  "en": "2. Folder for the results",
+  "pt": "2. Pasta onde salvar os resultados"
+ },
+ "3. Opciones": {
+  "en": "3. Options",
+  "pt": "3. Opções"
+ },
+ "Analizar": {
+  "en": "Analyse",
+  "pt": "Analisar"
+ },
+ "Cancelar": {
+  "en": "Cancel",
+  "pt": "Cancelar"
+ },
+ "Abrir la carpeta de resultados": {
+  "en": "Open the results folder",
+  "pt": "Abrir a pasta de resultados"
+ },
+ "Listo para analizar.": {
+  "en": "Ready to analyse.",
+  "pt": "Pronto para analisar."
+ },
+ "Escoja la carpeta con las grabaciones": {
+  "en": "Choose the folder with the recordings",
+  "pt": "Escolha a pasta com as gravações"
+ },
+ "No hay archivos de audio (wav, flac, aiff) en esa carpeta.": {
+  "en": "There are no audio files (wav, flac, aiff) in that folder.",
+  "pt": "Não há arquivos de áudio (wav, flac, aiff) nessa pasta."
+ },
+ "Escoja la carpeta de resultados": {
+  "en": "Choose the results folder",
+  "pt": "Escolha a pasta de resultados"
+ },
+ "Revisando el formato de las grabaciones...": {
+  "en": "Checking the format of the recordings...",
+  "pt": "Verificando o formato das gravações..."
+ },
+ "Listo.": {
+  "en": "Ready.",
+  "pt": "Pronto."
+ },
+ "{n} grabaciones no se pueden analizar:\n{l}\n\n¿Quitarlas de la lista?": {
+  "en": "{n} recordings cannot be analysed:\n{l}\n\nRemove them from the list?",
+  "pt": "{n} gravações não podem ser analisadas:\n{l}\n\nRemovê-las da lista?"
+ },
+ "{n} de {t} grabaciones no están a 250 kHz.\n\nLos modelos se entrenaron con grabaciones a 250 kHz y solo analizan grabaciones a esa frecuencia, así que hay que homogeneizarlas: se guardan copias a 250 kHz en una subcarpeta \"{d}\" junto a cada original (los originales no se modifican).\n\n¿Homogeneizar ahora?": {
+  "en": "{n} of {t} recordings are not at 250 kHz.\n\nThe models were trained with recordings at 250 kHz and only analyse recordings at that rate, so these must be homogenized: 250-kHz copies are saved in a \"{d}\" sub-folder next to each original (the originals are not modified).\n\nHomogenize now?",
+  "pt": "{n} de {t} gravações não estão em 250 kHz.\n\nOs modelos foram treinados com gravações em 250 kHz e só analisam gravações nessa frequência, portanto é preciso homogeneizá-las: cópias em 250 kHz são salvas em uma subpasta \"{d}\" ao lado de cada original (os originais não são modificados).\n\nHomogeneizar agora?"
+ },
+ "Escoja primero las grabaciones.": {
+  "en": "Choose the recordings first.",
+  "pt": "Escolha primeiro as gravações."
+ },
+ "{n} grabaciones no se pueden analizar (marcadas con ✗). Quítelas de la lista antes de analizar.": {
+  "en": "{n} recordings cannot be analysed (marked with ✗). Remove them from the list before analysing.",
+  "pt": "{n} gravações não podem ser analisadas (marcadas com ✗). Remova-as da lista antes de analisar."
+ },
+ "{n} grabaciones no están a 250 kHz (marcadas con ⚠). No se puede analizar hasta homogeneizarlas.\n\n¿Homogeneizar ahora?": {
+  "en": "{n} recordings are not at 250 kHz (marked with ⚠). They must be homogenized before the analysis.\n\nHomogenize now?",
+  "pt": "{n} gravações não estão em 250 kHz (marcadas com ⚠). É preciso homogeneizá-las antes de analisar.\n\nHomogeneizar agora?"
+ },
+ "Escoja la carpeta donde guardar los resultados.": {
+  "en": "Choose the folder for the results.",
+  "pt": "Escolha a pasta onde salvar os resultados."
+ },
+ "PRECAUCIÓN: conteo de VUS de 22 kHz en grabaciones con burucha; el desempeño del contador es pobre con burucha.": {
+  "en": "CAUTION: counting 22-kHz USVs in recordings with bedding; the counter performs poorly with bedding.",
+  "pt": "ATENÇÃO: contagem de VUS de 22 kHz em gravações com maravalha; o desempenho do contador é ruim com maravalha."
+ },
+ "{n} grabaciones repetidas (un original y su copia a 250 kHz): se analizan una sola vez.": {
+  "en": "{n} repeated recordings (an original and its 250-kHz copy): analysed only once.",
+  "pt": "{n} gravações repetidas (um original e sua cópia em 250 kHz): analisadas uma única vez."
+ },
+ "Cancelando al terminar la grabación actual...": {
+  "en": "Cancelling...",
+  "pt": "Cancelando..."
+ },
+ "⚠ Precaución: el contador de VUS de 22 kHz tiene un desempeño pobre en grabaciones con burucha (solo se validó sin burucha).": {
+  "en": "⚠ Caution: the 22-kHz USV counter performs poorly in recordings with bedding (it was only validated without bedding).",
+  "pt": "⚠ Atenção: o contador de VUS de 22 kHz tem desempenho ruim em gravações com maravalha (só foi validado sem maravalha)."
+ },
+ "Escoja las grabaciones": {
+  "en": "Choose the recordings",
+  "pt": "Escolha as gravações"
+ },
+ "✓ Las {n} grabaciones están a 250 kHz: listas para analizar.": {
+  "en": "✓ All {n} recordings are at 250 kHz: ready to analyse.",
+  "pt": "✓ As {n} gravações estão em 250 kHz: prontas para analisar."
+ },
+ "⚠ {n} no están a 250 kHz: presione \"Homogeneizar\"": {
+  "en": "⚠ {n} are not at 250 kHz: press \"Homogenize\"",
+  "pt": "⚠ {n} não estão em 250 kHz: pressione \"Homogeneizar\""
+ },
+ "✗ {n} no se pueden analizar (quítelas de la lista)": {
+  "en": "✗ {n} cannot be analysed (remove them from the list)",
+  "pt": "✗ {n} não podem ser analisadas (remova-as da lista)"
+ },
+ "El número de minutos no es válido.": {
+  "en": "The number of minutes is not valid.",
+  "pt": "O número de minutos não é válido."
+ },
+ "PRECAUCIÓN\n\nEl desempeño del contador de VUS de 22 kHz en grabaciones con burucha es pobre: solo se validó en grabaciones sin burucha (F1 = 0.85). Con burucha encontró muy pocas de las llamadas anotadas (F1 = 0.27), así que esos conteos no son confiables y hay que revisar las detecciones en Raven.\n\n¿Analizar de todos modos?": {
+  "en": "CAUTION\n\nThe 22-kHz USV counter performs poorly in recordings with bedding: it was only validated in recordings without bedding (F1 = 0.85). With bedding it found very few of the annotated calls (F1 = 0.27), so these counts are not reliable and the detections must be checked in Raven.\n\nAnalyse anyway?",
+  "pt": "ATENÇÃO\n\nO desempenho do contador de VUS de 22 kHz em gravações com maravalha é ruim: ele só foi validado em gravações sem maravalha (F1 = 0.85). Com maravalha encontrou muito poucas das chamadas anotadas (F1 = 0.27), portanto essas contagens não são confiáveis e é preciso verificar as detecções no Raven.\n\nAnalisar mesmo assim?"
+ },
+ "Cargando el motor de análisis...": {
+  "en": "Loading the analysis engine...",
+  "pt": "Carregando o motor de análise..."
+ },
+ "conteo de VUS de 50 kHz": {
+  "en": "50-kHz USV count",
+  "pt": "contagem de VUS de 50 kHz"
+ },
+ "conteo de VUS de 22 kHz": {
+  "en": "22-kHz USV count",
+  "pt": "contagem de VUS de 22 kHz"
+ },
+ "conteo de VUS de 50 y 22 kHz": {
+  "en": "50- and 22-kHz USV count",
+  "pt": "contagem de VUS de 50 e 22 kHz"
+ },
+ "clasificación de VUS de 50 kHz": {
+  "en": "50-kHz USV classification",
+  "pt": "classificação de VUS de 50 kHz"
+ },
+ "clasificación de VUS de 50 kHz y conteo de VUS de 22 kHz": {
+  "en": "50-kHz USV classification and 22-kHz USV count",
+  "pt": "classificação de VUS de 50 kHz e contagem de VUS de 22 kHz"
+ },
+ "{n} grabaciones con error (ver la tabla errors):": {
+  "en": "{n} recordings with errors (see the errors table):",
+  "pt": "{n} gravações com erro (veja a tabela errors):"
+ },
+ "Hay un análisis en curso. ¿Desea salir de todas formas?": {
+  "en": "An analysis is running. Do you want to quit anyway?",
+  "pt": "Há uma análise em andamento. Deseja sair mesmo assim?"
+ },
+ "Agregar archivos...": {
+  "en": "Add files...",
+  "pt": "Adicionar arquivos..."
+ },
+ "Agregar carpeta...": {
+  "en": "Add folder...",
+  "pt": "Adicionar pasta..."
+ },
+ "incluir subcarpetas": {
+  "en": "include sub-folders",
+  "pt": "incluir subpastas"
+ },
+ "Quitar todas": {
+  "en": "Remove all",
+  "pt": "Remover todas"
+ },
+ "Quitar seleccionadas": {
+  "en": "Remove selected",
+  "pt": "Remover selecionadas"
+ },
+ "En grabaciones de varios canales se analiza el primer canal.": {
+  "en": "In multichannel recordings the first channel is analysed.",
+  "pt": "Em gravações com vários canais, o primeiro canal é analisado."
+ },
+ "Escoger...": {
+  "en": "Choose...",
+  "pt": "Escolher..."
+ },
+ "Análisis": {
+  "en": "Analysis",
+  "pt": "Análise"
+ },
+ "Las grabaciones tienen burucha": {
+  "en": "The recordings have bedding",
+  "pt": "As gravações têm maravalha (cama)"
+ },
+ "Resultados": {
+  "en": "Results",
+  "pt": "Resultados"
+ },
+ "Solo las anotaciones (tablas de selección de Raven)": {
+  "en": "Annotations only (Raven selection tables)",
+  "pt": "Somente as anotações (tabelas de seleção do Raven)"
+ },
+ "Anotaciones y resumen por grabación (VUS por minuto y, si se clasifica, por subtipo)": {
+  "en": "Annotations and summary per recording (USVs per minute and, when classifying, per subtype)",
+  "pt": "Anotações e resumo por gravação (VUS por minuto e, ao classificar, por subtipo)"
+ },
+ "Formato de las tablas de resultados": {
+  "en": "Format of the results tables",
+  "pt": "Formato das tabelas de resultados"
+ },
+ "Analizar solo los primeros ": {
+  "en": "Analyse only the first ",
+  "pt": "Analisar somente os primeiros "
+ },
+ " minutos (0 = toda la grabación)": {
+  "en": " minutes (0 = whole recording)",
+  "pt": " minutos (0 = gravação inteira)"
+ },
+ "(se analiza la copia a 250 kHz)": {
+  "en": "(the 250-kHz copy is analysed)",
+  "pt": "(a cópia em 250 kHz é analisada)"
+ },
+ "({m}: hay que homogeneizar)": {
+  "en": "({m}: must be homogenized)",
+  "pt": "({m}: é preciso homogeneizar)"
+ },
+ "(NO se puede analizar: {m})": {
+  "en": "(CANNOT be analysed: {m})",
+  "pt": "(NÃO pode ser analisada: {m})"
+ },
+ "{n} listas.": {
+  "en": "{n} ready.",
+  "pt": "{n} prontas."
+ },
+ "Listo: grabaciones homogeneizadas en {m} min.": {
+  "en": "Done: recordings homogenized in {m} min.",
+  "pt": "Pronto: gravações homogeneizadas em {m} min."
+ },
+ "Todas están listas para analizar.": {
+  "en": "All of them are ready to analyse.",
+  "pt": "Todas estão prontas para analisar."
+ },
+ "{n} no se pudieron convertir (ver el registro abajo).": {
+  "en": "{n} could not be converted (see the log below).",
+  "pt": "{n} não puderam ser convertidas (veja o registro abaixo)."
+ },
+ "Las copias están en las subcarpetas \"{d}\" (detalle en conversion.csv).": {
+  "en": "The copies are in the \"{d}\" sub-folders (details in conversion.csv).",
+  "pt": "As cópias estão nas subpastas \"{d}\" (detalhes em conversion.csv)."
+ },
+ "Atención: {n} grabaciones tenían menos de 230 kHz; sus copias no tienen sonido por encima de la mitad de la frecuencia original y se pueden perder llamadas muy agudas.": {
+  "en": "Note: {n} recordings were below 230 kHz; their copies have no sound above half of the original rate, so very high-pitched calls may be missed.",
+  "pt": "Atenção: {n} gravações tinham menos de 230 kHz; suas cópias não têm som acima da metade da frequência original e chamadas muito agudas podem ser perdidas."
+ },
+ "Cancelado (las grabaciones ya terminadas quedaron guardadas).": {
+  "en": "Cancelled (the recordings already finished were saved).",
+  "pt": "Cancelado (as gravações já concluídas foram salvas)."
+ },
+ "Cancelado.": {
+  "en": "Cancelled.",
+  "pt": "Cancelado."
+ },
+ "Todos": {
+  "en": "All",
+  "pt": "Todos"
+ },
+ "Resultados en:": {
+  "en": "Results in:",
+  "pt": "Resultados em:"
+ },
+ "(faltan unos {t} min)": {
+  "en": "(about {t} min left)",
+  "pt": "(faltam cerca de {t} min)"
+ },
+ "(faltan unos {t} s)": {
+  "en": "(about {t} s left)",
+  "pt": "(faltam cerca de {t} s)"
+ },
+ "Contar VUS de 50 kHz (rápido)": {
+  "en": "Count 50-kHz USVs (fast)",
+  "pt": "Contar VUS de 50 kHz (rápido)"
+ },
+ "Contar VUS de 22 kHz (rápido)": {
+  "en": "Count 22-kHz USVs (fast)",
+  "pt": "Contar VUS de 22 kHz (rápido)"
+ },
+ "Contar VUS de 50 y de 22 kHz (rápido)": {
+  "en": "Count 50- and 22-kHz USVs (fast)",
+  "pt": "Contar VUS de 50 e de 22 kHz (rápido)"
+ },
+ "Clasificar VUS de 50 kHz en subtipos": {
+  "en": "Classify 50-kHz USVs into subtypes",
+  "pt": "Classificar VUS de 50 kHz em subtipos"
+ },
+ "Clasificar VUS de 50 kHz en subtipos y contar VUS de 22 kHz": {
+  "en": "Classify 50-kHz USVs into subtypes and count 22-kHz USVs",
+  "pt": "Classificar VUS de 50 kHz em subtipos e contar VUS de 22 kHz"
+ },
+ "1. Grabaciones": {
+  "en": "1. Recordings",
+  "pt": "1. Gravações"
+ },
+ "Escoger archivos...": {
+  "en": "Choose files...",
+  "pt": "Escolher arquivos..."
+ },
+ "Escoger una carpeta...": {
+  "en": "Choose a folder...",
+  "pt": "Escolher uma pasta..."
+ },
+ "Grabaciones wav, flac o aiff a 250 kHz. El formato se revisa al agregarlas; las que no estén a 250 kHz hay que homogeneizarlas. En grabaciones de varios canales se analiza el primero.": {
+  "en": "Wav, flac or aiff recordings at 250 kHz. The format is checked when you add them; those not at 250 kHz must be homogenized. In multichannel recordings the first channel is analysed.",
+  "pt": "Gravações wav, flac ou aiff em 250 kHz. O formato é verificado ao adicioná-las; as que não estiverem em 250 kHz precisam ser homogeneizadas. Em gravações com vários canais, o primeiro é analisado."
+ },
+ "Analizar solo los primeros ... minutos de cada grabación (0 = toda la grabación)": {
+  "en": "Analyse only the first ... minutes of each recording (0 = whole recording)",
+  "pt": "Analisar somente os primeiros ... minutos de cada gravação (0 = gravação inteira)"
+ },
+ "Hay que homogeneizar": {
+  "en": "Homogenization needed",
+  "pt": "É preciso homogeneizar"
+ },
+ "Después": {
+  "en": "Later",
+  "pt": "Depois"
+ },
+ "Homogeneizar ahora": {
+  "en": "Homogenize now",
+  "pt": "Homogeneizar agora"
+ },
+ "No hay grabaciones que homogeneizar": {
+  "en": "No recordings to homogenize",
+  "pt": "Não há gravações para homogeneizar"
+ },
+ "Homogeneizando...": {
+  "en": "Homogenizing...",
+  "pt": "Homogeneizando..."
+ },
+ "(sin escoger)": {
+  "en": "(not chosen)",
+  "pt": "(não escolhida)"
+ },
+ "listo": {
+  "en": "ready",
+  "pt": "pronta"
+ },
+ "convertido": {
+  "en": "250-kHz copy",
+  "pt": "cópia em 250 kHz"
+ },
+ "convertir": {
+  "en": "homogenize",
+  "pt": "homogeneizar"
+ },
+ "no_se_puede": {
+  "en": "cannot be analysed",
+  "pt": "não pode ser analisada"
+ },
+ "... y {n} más": {
+  "en": "... and {n} more",
+  "pt": "... e mais {n}"
+ },
+ "Archivo": {
+  "en": "File",
+  "pt": "Arquivo"
+ },
+ "Carpeta": {
+  "en": "Folder",
+  "pt": "Pasta"
+ },
+ "Estado": {
+  "en": "Status",
+  "pt": "Estado"
+ },
+ "Hay grabaciones que no están a 250 kHz: homogeneícelas antes de analizar": {
+  "en": "Some recordings are not at 250 kHz: homogenize them before the analysis",
+  "pt": "Há gravações que não estão em 250 kHz: homogeneíze-as antes de analisar"
+ },
+ "Preparando...": {
+  "en": "Preparing...",
+  "pt": "Preparando..."
+ },
+ "Listo: {k} de {n} grabaciones analizadas en {m} min.": {
+  "en": "Done: {k} of {n} recordings analysed in {m} min.",
+  "pt": "Pronto: {k} de {n} gravações analisadas em {m} min."
+ },
+ "No hay grabaciones (wav, flac o aiff)": {
+  "en": "There are no recordings (wav, flac or aiff)",
+  "pt": "Não há gravações (wav, flac ou aiff)"
+ },
+ "{n} grabaciones no se pueden analizar (quítelas de la lista)": {
+  "en": "{n} recordings cannot be analysed (remove them from the list)",
+  "pt": "{n} gravações não podem ser analisadas (remova-as da lista)"
+ },
+ "{n} de {t} grabaciones no están a 250 kHz ({l}). Los modelos solo analizan grabaciones a 250 kHz: homogeneícelas primero con usv_homogenize() (guarda copias a 250 kHz en subcarpetas convertidas_250kHz; los originales no se modifican).": {
+  "en": "{n} of {t} recordings are not at 250 kHz ({l}). The models only analyse recordings at 250 kHz: homogenize them first with usv_homogenize() (it saves 250-kHz copies in convertidas_250kHz sub-folders; the originals are not modified).",
+  "pt": "{n} de {t} gravações não estão em 250 kHz ({l}). Os modelos só analisam gravações em 250 kHz: homogeneíze-as primeiro com usv_homogenize() (salva cópias em 250 kHz em subpastas convertidas_250kHz; os originais não são modificados)."
+ },
+ "no cierre esta ventana mientras usa el programa": {
+  "en": "do not close this window while using the program",
+  "pt": "nao feche esta janela enquanto usa o programa"
+ },
+ "Acceso directo creado: {f}": {
+  "en": "Shortcut created: {f}",
+  "pt": "Atalho criado: {f}"
+ },
+ "Instalando Python 3.11...": {
+  "en": "Installing Python 3.11...",
+  "pt": "Instalando o Python 3.11..."
+ },
+ "Instalando PyTorch (puede tardar varios minutos)...": {
+  "en": "Installing PyTorch (it may take several minutes)...",
+  "pt": "Instalando o PyTorch (pode levar vários minutos)..."
+ },
+ "Listo. Ahora instale los modelos con usv_install_models().": {
+  "en": "Done. Now install the models with usv_install_models().",
+  "pt": "Pronto. Agora instale os modelos com usv_install_models()."
+ },
+ "Descargando los modelos (unos 50 MB)...": {
+  "en": "Downloading the models (about 50 MB)...",
+  "pt": "Baixando os modelos (cerca de 50 MB)..."
+ },
+ "No se encontraron archivos de modelos en {d}": {
+  "en": "No model files found in {d}",
+  "pt": "Nenhum arquivo de modelo encontrado em {d}"
+ },
+ "{n} archivos de modelos copiados a {d}": {
+  "en": "{n} model files copied to {d}",
+  "pt": "{n} arquivos de modelos copiados para {d}"
+ },
+ "Python / PyTorch no disponible: ejecute usv_install()": {
+  "en": "Python / PyTorch not available: run usv_install()",
+  "pt": "Python / PyTorch não disponível: execute usv_install()"
+ },
+ "Python y PyTorch disponibles": {
+  "en": "Python and PyTorch available",
+  "pt": "Python e PyTorch disponíveis"
+ },
+ "No hay modelos en {d}: ejecute usv_install_models()": {
+  "en": "There are no models in {d}: run usv_install_models()",
+  "pt": "Não há modelos em {d}: execute usv_install_models()"
+ },
+ "Modelos instalados en {d}": {
+  "en": "Models installed in {d}",
+  "pt": "Modelos instalados em {d}"
+ }
+}

@@ -3,7 +3,7 @@
 ; AppId = old name "Analizar VUS" (Inno's default AppId before 0.6.0), so SqueakID replaces the old installation
 AppId=Analizar VUS
 AppName=SqueakID
-AppVersion=0.6.0
+AppVersion=0.7.0
 AppPublisher=Centro de Investigacion en Neurociencias, Universidad de Costa Rica
 DefaultDirName={autopf}\SqueakID
 DefaultGroupName=SqueakID
@@ -16,8 +16,10 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequiredOverridesAllowed=dialog
 [Languages]
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "portuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 [Tasks]
-Name: "desktopicon"; Description: "Crear un acceso directo en el escritorio"
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 [InstallDelete]
 ; shortcuts and program file of versions before 0.6.0 (called "Analizar VUS")
 Type: filesandordirs; Name: "{autoprograms}\Analizar VUS"
@@ -29,4 +31,4 @@ Source: "dist\SqueakID\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Name: "{group}\SqueakID"; Filename: "{app}\SqueakID.exe"
 Name: "{autodesktop}\SqueakID"; Filename: "{app}\SqueakID.exe"; Tasks: desktopicon
 [Run]
-Filename: "{app}\SqueakID.exe"; Description: "Abrir SqueakID"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\SqueakID.exe"; Description: "{cm:LaunchProgram,SqueakID}"; Flags: nowait postinstall skipifsilent

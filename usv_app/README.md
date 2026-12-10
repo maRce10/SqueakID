@@ -21,7 +21,7 @@ Requisitos: Windows 10 u 11 de 64 bits, unos 2 GB de espacio libre y 8 GB de RAM
 
 ### 1. Descargar el instalador
 
-**Descarga directa:** [SqueakID_instalador.exe](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_instalador.exe) (unos 320 MB). No hace falta cuenta de GitHub.
+**Descarga directa:** [SqueakID_instalador.exe](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_instalador.exe) (unos 195 MB). No hace falta cuenta de GitHub.
 
 Ese enlace siempre baja la versión más reciente. También puede abrir la página de [versiones (Releases)](https://github.com/maRce10/SqueakID/releases/latest) y hacer clic en `SqueakID_instalador.exe` en la sección **Assets**.
 

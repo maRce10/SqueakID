@@ -23,6 +23,7 @@ usv_models_dir <- function() {
       .use_python()
       mod <<- reticulate::import_from_path("usvdetect", system.file("python", package = "usvtools"), convert = TRUE)
     }
+    mod$usv_i18n$set_lang(getOption("usvtools.language", "es"))
     mod
   }
 })
@@ -38,16 +39,16 @@ usv_install <- function(gpu = FALSE) {
   if (!reticulate::virtualenv_exists(.env_name)) {
     py <- tryCatch(reticulate::virtualenv_starter("3.9"), error = function(e) NULL)
     if (is.null(py)) {
-      message("Instalando Python 3.11...")
+      message(.tr("Instalando Python 3.11..."))
       py <- reticulate::install_python(version = "3.11")
     }
     reticulate::virtualenv_create(.env_name, python = py)
   }
   idx <- if (gpu) "https://download.pytorch.org/whl/cu121" else "https://download.pytorch.org/whl/cpu"
-  message("Instalando PyTorch (puede tardar varios minutos)...")
+  message(.tr("Instalando PyTorch (puede tardar varios minutos)..."))
   reticulate::virtualenv_install(.env_name, c("torch"), pip_options = c("--index-url", idx))
   reticulate::virtualenv_install(.env_name, c("numpy", "scipy", "pandas", "soundfile", "openpyxl"))
-  message("Listo. Ahora instale los modelos con usv_install_models().")
+  message(.tr("Listo. Ahora instale los modelos con usv_install_models()."))
   invisible(TRUE)
 }
 
@@ -61,17 +62,17 @@ usv_install <- function(gpu = FALSE) {
 usv_install_models <- function(path = NULL) {
   if (is.null(path)) {
     path <- file.path(tempdir(), "modelos_usv.zip"); op <- options(timeout = max(1800, getOption("timeout"))); on.exit(options(op))
-    message("Descargando los modelos (unos 170 MB)...")
+    message(.tr("Descargando los modelos (unos 50 MB)..."))
     utils::download.file("https://github.com/maRce10/SqueakID/releases/latest/download/modelos_usv.zip", path, mode = "wb")
   }
   if (grepl("\\.zip$", path, ignore.case = TRUE)) {
     tmp <- file.path(tempdir(), "usv_models"); utils::unzip(path, exdir = tmp); path <- tmp
   }
   f <- list.files(path, pattern = "(_(det|sub|call)\\.pt|(detector_liviano|contador_22khz).*\\.(pt|json))$", full.names = TRUE, recursive = TRUE)
-  if (!length(f)) stop("No se encontraron archivos de modelos (*_det.pt, *_sub.pt, *_call.pt) en ", path)
+  if (!length(f)) stop(.tr("No se encontraron archivos de modelos en {d}", d = path))
   d <- usv_models_dir(); dir.create(d, recursive = TRUE, showWarnings = FALSE)
   file.copy(f, d, overwrite = TRUE)
-  message(length(f), " archivos de modelos copiados a ", d)
+  message(.tr("{n} archivos de modelos copiados a {d}", n = length(f), d = d))
   invisible(d)
 }
 
@@ -80,12 +81,12 @@ usv_install_models <- function(path = NULL) {
 usv_check <- function() {
   ok <- TRUE
   py <- tryCatch(.usv_py(), error = function(e) { message("Python: ", conditionMessage(e)); NULL })
-  if (is.null(py)) { message("x Python / PyTorch no disponible: ejecute usv_install()"); ok <- FALSE }
+  if (is.null(py)) { message("x ", .tr("Python / PyTorch no disponible: ejecute usv_install()")); ok <- FALSE }
   else {
-    message("v Python y PyTorch disponibles (", if (py$torch$cuda$is_available()) "GPU" else "CPU", ")")
+    message("v ", .tr("Python y PyTorch disponibles"), " (", if (py$torch$cuda$is_available()) "GPU" else "CPU", ")")
     n <- length(py$find_model_sets(usv_models_dir()))
-    if (n == 0) { message("x No hay modelos en ", usv_models_dir(), ": ejecute usv_install_models()"); ok <- FALSE }
-    else message("v ", n, " conjuntos de modelos en ", usv_models_dir())
+    if (n == 0) { message("x ", .tr("No hay modelos en {d}: ejecute usv_install_models()", d = usv_models_dir())); ok <- FALSE }
+    else message("v ", .tr("Modelos instalados en {d}", d = usv_models_dir()))
   }
   invisible(ok)
 }

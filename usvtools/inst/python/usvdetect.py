@@ -9,6 +9,8 @@ Pipeline (per recording, 250 kHz wav / flac):
 Ensemble: all model sets in the model folder are applied and their probabilities averaged.
 """
 import os, glob, json, time
+import usv_i18n
+from usv_i18n import tr
 import numpy as np, pandas as pd, soundfile as sf, torch, torch.nn as nn
 from scipy.signal import stft
 from scipy.ndimage import zoom, maximum_filter1d, median_filter
@@ -263,7 +265,7 @@ class CallDetector(Detector):
         if threads: torch.set_num_threads(int(threads))
         pre = CALL_MODELS[str(call_type)]
         mps = sorted(glob.glob(os.path.join(model_dir, pre + "*.pt")))
-        if not mps: raise FileNotFoundError(f"no está el detector de VUS de {call_type} kHz ({pre}*.pt) en {model_dir}")
+        if not mps: raise FileNotFoundError(tr("no está el detector de VUS de {k} kHz ({f}) en {d}", k=call_type, f=pre + "*.pt", d=model_dir))
         self.nets = [_load(LightNet(), mp, device) for mp in mps]; self.n_sets = len(self.nets)
         th = json.load(open(os.path.join(model_dir, pre + ".json")))
         self.thr_a, self.thr_o, self.conf = th["thr_activity"], th["thr_onset"], th.get("conf", 0)
@@ -374,15 +376,15 @@ def _read(path, max_seconds=None, resample=False, channel=1):
     resample: if True, recordings at other sampling rates (>= 150 kHz) are resampled to 250 kHz; if False they are rejected."""
     info = sf.info(path)
     if info.samplerate != SR:
-        if not resample: raise ValueError(f"{os.path.basename(path)}: {info.samplerate} Hz (se requiere 250000 Hz; active el ajuste automático de formato)")
-        if info.samplerate < MIN_SR: raise ValueError(f"{os.path.basename(path)}: {info.samplerate} Hz es muy baja (mínimo {MIN_SR} Hz para remuestrear)")
+        if not resample: raise ValueError(tr("{f}: {hz} Hz (se requieren 250000 Hz: hay que homogeneizar la grabación)", f=os.path.basename(path), hz=info.samplerate))
+        if info.samplerate < MIN_SR: raise ValueError(os.path.basename(path) + ": " + tr("{hz} Hz es muy baja (mínimo {m} Hz)", hz=info.samplerate, m=MIN_SR))
     frames = int(max_seconds * info.samplerate) if max_seconds else -1
     x, _ = sf.read(path, dtype="float32", frames=frames, always_2d=True)
     if x.shape[1] == 1: x = x[:, 0]                       # mono: the channel option does not apply
     elif channel == "mean": x = x.mean(1)
     else:
         ch = int(channel)
-        if ch < 1 or ch > x.shape[1]: raise ValueError(f"{os.path.basename(path)}: tiene {x.shape[1]} canal(es); no existe el canal {ch}")
+        if ch < 1 or ch > x.shape[1]: raise ValueError(os.path.basename(path) + ": " + tr("no tiene el canal {c} (tiene {n})", c=ch, n=x.shape[1]))
         x = x[:, ch - 1]
     x = np.ascontiguousarray(x)
     return _resample(x, info.samplerate) if info.samplerate != SR else x
@@ -392,10 +394,10 @@ def format_note(path, resample=False, channel=1):
     """one row describing how a recording was read (for ajustes_de_formato.csv)"""
     d = audio_format(path); notes = []
     if d["frecuencia_Hz"] != SR and resample:
-        notes.append(f"remuestreada de {d['frecuencia_Hz']} a {SR} Hz")
-        if d["frecuencia_Hz"] < FULL_BAND_SR: notes.append(f"sin información por encima de {d['frecuencia_Hz'] // 2000} kHz: pueden perderse llamadas muy agudas")
-    if d["canales"] > 1: notes.append("promedio de los canales" if channel == "mean" else f"canal {channel} de {d['canales']}")
-    d["ajuste"] = "; ".join(notes) if notes else "ninguno"
+        notes.append(tr("remuestreada de {a} a {b} Hz", a=d["frecuencia_Hz"], b=SR))
+        if d["frecuencia_Hz"] < FULL_BAND_SR: notes.append(tr("sin información por encima de {k} kHz: pueden perderse llamadas muy agudas", k=d["frecuencia_Hz"] // 2000))
+    if d["canales"] > 1: notes.append(tr("promedio de los canales") if channel == "mean" else tr("canal {c} de {n}", c=channel, n=d["canales"]))
+    d["ajuste"] = "; ".join(notes) if notes else tr("ninguno")
     return d
 
 
@@ -409,13 +411,13 @@ def convert(files, out_dir, channel=1, progress=None):
     used = set()
     for i, f in enumerate(files):
         name = os.path.basename(f)
-        if progress: progress(i, len(files), f"Convirtiendo {name} ({i + 1} de {len(files)})")
+        if progress: progress(i, len(files), tr("Convirtiendo {f} ({i} de {n})", f=name, i=i + 1, n=len(files)))
         d = format_note(f, True, channel); d["original"] = os.path.normpath(f)
         try:
             rel = os.path.relpath(os.path.dirname(f), base) if base else "."
             stem = os.path.join(out_dir, rel, os.path.splitext(name)[0]); dst = stem + ".flac"; k = 2
             while os.path.normcase(os.path.abspath(dst)) in used: dst = f"{stem}_{k}.flac"; k += 1
-            if os.path.abspath(dst) == os.path.abspath(f): raise ValueError("el archivo convertido reemplazaría al original; escoja otra carpeta")
+            if os.path.abspath(dst) == os.path.abspath(f): raise ValueError(tr("el archivo convertido reemplazaría al original; escoja otra carpeta"))
             x = _read(f, None, True, channel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             sf.write(dst, np.clip(x, -1, 1), SR, subtype="PCM_16"); d["convertido"] = os.path.normpath(dst)
@@ -424,7 +426,7 @@ def convert(files, out_dir, channel=1, progress=None):
             d["convertido"] = ""; d["ajuste"] = f"ERROR: {e}"
         rows.append(d)
     t = pd.DataFrame(rows); t.to_csv(os.path.join(out_dir, "conversion.csv"), index=False)
-    if progress: progress(len(files), len(files), "Listo")
+    if progress: progress(len(files), len(files), tr("Listo"))
     return t
 
 
@@ -458,14 +460,14 @@ def check_files(files, channel=1):
         try:
             i = sf.info(f); r["frecuencia_Hz"], r["canales"] = i.samplerate, i.channels
         except Exception as e:
-            r["estado"], r["motivo"] = "no_se_puede", f"no se puede leer ({e})"; rows.append(r); continue
+            r["estado"], r["motivo"] = "no_se_puede", tr("no se puede leer ({e})", e=e); rows.append(r); continue
         if i.channels > 1 and channel != "mean" and int(channel) > i.channels:
-            r["estado"], r["motivo"] = "no_se_puede", f"no tiene el canal {channel} (tiene {i.channels})"
+            r["estado"], r["motivo"] = "no_se_puede", tr("no tiene el canal {c} (tiene {n})", c=channel, n=i.channels)
         elif i.samplerate == SR:
             r["estado"], r["analizar"] = "listo", r["original"]
-            if i.channels > 1: r["motivo"] = f"{i.channels} canales: se analiza el canal {channel}"
+            if i.channels > 1: r["motivo"] = tr("{n} canales: se analiza el canal {c}", n=i.channels, c=channel)
         elif i.samplerate < MIN_SR:
-            r["estado"], r["motivo"] = "no_se_puede", f"{i.samplerate} Hz es muy baja (mínimo {MIN_SR} Hz)"
+            r["estado"], r["motivo"] = "no_se_puede", tr("{hz} Hz es muy baja (mínimo {m} Hz)", hz=i.samplerate, m=MIN_SR)
         else:
             dst = _homog_target(f); log = _homog_log(os.path.dirname(dst)); ok = False
             if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(f) and len(log) and "original" in log:
@@ -485,7 +487,7 @@ def homogenize(files, channel=1, progress=None):
     t = check_files(files, channel); todo = t[t.estado == "convertir"]
     for k, (_, r) in enumerate(todo.iterrows()):
         f = r.original; name = os.path.basename(f); dst = _homog_target(f)
-        if progress: progress(k, len(todo), f"Convirtiendo {name} a 250 kHz ({k + 1} de {len(todo)})")
+        if progress: progress(k, len(todo), tr("Convirtiendo {f} ({i} de {n})", f=name, i=k + 1, n=len(todo)))
         d = format_note(f, True, channel); d["original"] = os.path.normpath(f); d["canal_usado"] = str(channel) if r.canales > 1 else ""
         try:
             x = _read(f, None, True, channel); os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -495,7 +497,7 @@ def homogenize(files, channel=1, progress=None):
         log = _homog_log(os.path.dirname(dst)); new = pd.DataFrame([d])
         if len(log) and "original" in log: log = log[log.original != d["original"]]
         pd.concat([log, new.astype(str)], ignore_index=True).to_csv(os.path.join(os.path.dirname(dst), "conversion.csv"), index=False)
-    if progress: progress(len(todo), max(len(todo), 1), "Listo")
+    if progress: progress(len(todo), max(len(todo), 1), tr("Listo"))
     return check_files(files, channel)
 
 
@@ -544,24 +546,24 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
     for o in origs:                                        # output names: original file name, unique
         nm = os.path.basename(o); k = seen.get(nm.lower(), 0) + 1; seen[nm.lower()] = k
         onames.append(nm if k == 1 else f"{os.path.splitext(nm)[0]}_{k}{os.path.splitext(nm)[1]}")
-    if progress: progress(0, len(files), "Cargando modelos...")
+    if progress: progress(0, len(files), tr("Cargando modelos..."))
     det = Detector(model_dir, n_models, device, threads) if classify else CallDetector(model_dir, device, threads, call_type, bedding)
     rows, errors, nmap, mins, adj = [], [], {}, {}, []
     fmt = {"resample": resample, "channel": channel}
     cols = ["start", "end", "n_subunits", "sequence", "subtype", "confidence"] if classify else ["start", "end"]
     for i, f in enumerate(files):
         name = onames[i]; orig = origs[i]; t0 = time.time()
-        if progress: progress(i, len(files), f"Analizando {name} ({i + 1} de {len(files)})")
+        if progress: progress(i, len(files), tr("Analizando {f} ({i} de {n})", f=name, i=i + 1, n=len(files)))
         try:
-            msg = f"Analizando {name} ({i + 1} de {len(files)})"
+            msg = tr("Analizando {f} ({i} de {n})", f=name, i=i + 1, n=len(files))
             det.sub = (lambda fr, i=i, msg=msg: progress(i + fr, len(files), msg)) if progress else None
             c, _ = det.process(f, max_seconds, fmt)
             if os.path.normcase(os.path.abspath(orig)) != os.path.normcase(os.path.abspath(f)):
                 note = format_note(orig, True, channel); note["archivo"] = name; note["ruta_original"] = orig; note["copia_analizada"] = f
-                note["ajuste"] = "se analizó la copia a 250 kHz (" + note["ajuste"] + ")"; adj.append(note)
+                note["ajuste"] = tr("se analizó la copia a 250 kHz ({a})", a=note["ajuste"]); adj.append(note)
             else:
                 note = format_note(f, resample, channel); note["archivo"] = name
-                if note["ajuste"] != "ninguno": adj.append(note)
+                if note["ajuste"] != tr("ninguno"): adj.append(note)
             dur = sf.info(f).duration; mins[name] = min(dur, max_seconds) / 60 if max_seconds else dur / 60
         except Exception as e:
             errors.append({"archivo": name, "error": str(e)}); continue
@@ -572,12 +574,12 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
         base = os.path.splitext(name)[0]
         raven_table(c, classify, call_type).to_csv(os.path.join(out_dir, base + tsfx + ".Table.1.selections.txt"), sep="\t", index=False)
         rows.append(c.assign(archivo=name, ruta=orig)); nmap[name] = len(c)
-        if progress: progress(i + 1, len(files), f"{name}: {len(c)} VUS ({time.time() - t0:.0f} s)")
+        if progress: progress(i + 1, len(files), tr("{f}: {n} VUS ({s} s)", f=name, n=len(c), s=round(time.time() - t0)))
     out = {"n_files": len(files), "n_ok": len(nmap), "errors": errors, "device": det.dev, "n_model_sets": det.n_sets, "classify": classify,
            "call_type": call_type}
     if call_type == "22" and bedding:
-        out["warning"] = WARN_22_BEDDING
-        with open(os.path.join(out_dir, "ADVERTENCIA_22kHz.txt"), "w", encoding="utf-8") as fh: fh.write(WARN_22_BEDDING + "\n")
+        out["warning"] = tr(WARN_22_BEDDING)
+        with open(os.path.join(out_dir, tr("ADVERTENCIA_22kHz") + ".txt"), "w", encoding="utf-8") as fh: fh.write(tr(WARN_22_BEDDING) + "\n")
     allc = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=["archivo", "subtype"] + cols)
     if combined and len(allc):
         a = allc[["archivo"] + cols + ["duration_ms", "ruta"]].copy()
@@ -598,19 +600,23 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
             out["counts"] = save_table(pd.DataFrame({"VUS": n.astype("Int64"), "minutos": m, "VUS_por_minuto": (n / m).round(2), "ruta": ruta}).rename_axis("archivo"),
                                        out_dir, f"call_counts{sfx}", table_format, index=True)
     if errors: out["errors_table"] = save_table(pd.DataFrame(errors), out_dir, f"errors{sfx}", table_format)
-    if adj: out["format_adjustments"] = save_table(pd.DataFrame(adj), out_dir, f"ajustes_de_formato{sfx}", table_format)
+    if adj: out["format_adjustments"] = save_table(pd.DataFrame(adj), out_dir, tr("ajustes_de_formato") + sfx, table_format)
     out["n_adjusted"] = len(adj)
-    if progress: progress(len(files), len(files), "Listo")
+    if progress: progress(len(files), len(files), tr("Listo"))
     return out
 
 
 TABLE_FORMATS = ("xlsx", "csv")
 EXCEL_MAX_ROWS = 1048575
+# columns of the results tables written in the chosen language (the other names are the same in all languages)
+COLUMNS = ("archivo", "ruta", "minutos", "VUS", "VUS_por_minuto", "VUS_50kHz", "VUS_22kHz", "VUS_50kHz_por_minuto", "VUS_22kHz_por_minuto",
+           "frecuencia_Hz", "canales", "duracion_s", "formato", "listo_para_analizar", "ajuste", "ruta_original", "copia_analizada")
 
 
 def save_table(df, out_dir, name, table_format="xlsx", index=False):
     """write a results table as Excel (<name>.xlsx, one sheet) or CSV (<name>.csv); returns the path. Excel needs openpyxl;
     without it, or for tables longer than an Excel sheet, the table is written as CSV."""
+    df = df.rename(columns={c: tr(c) for c in COLUMNS if c in df.columns}); df.index.name = tr(df.index.name) if index and df.index.name else df.index.name
     if table_format not in TABLE_FORMATS: raise ValueError(f"table_format must be one of {TABLE_FORMATS}")
     if table_format == "xlsx" and len(df) <= EXCEL_MAX_ROWS:
         try:
@@ -618,21 +624,23 @@ def save_table(df, out_dir, name, table_format="xlsx", index=False):
             from openpyxl.utils import get_column_letter
             path = os.path.join(out_dir, name + ".xlsx")
             with pd.ExcelWriter(path, engine="openpyxl") as xw:
-                df.to_excel(xw, index=index, sheet_name="datos"); ws = xw.sheets["datos"]
+                df.to_excel(xw, index=index, sheet_name=tr("datos")); ws = xw.sheets[tr("datos")]
                 cols = ([df.index.name or ""] if index else []) + [str(c) for c in df.columns]
                 for k, c in enumerate(cols, 1):
                     ws.column_dimensions[get_column_letter(k)].width = min(max(len(c) + 2, 10), 60)
                 ws.freeze_panes = "A2"
             return path
         except ImportError:
-            import warnings; warnings.warn("openpyxl no está instalado: las tablas se guardan en CSV")
+            import warnings; warnings.warn(tr("openpyxl no está instalado: las tablas se guardan en CSV"))
     elif table_format == "xlsx":
-        import warnings; warnings.warn(f"{name} tiene más filas de las que caben en Excel: se guarda en CSV")
+        import warnings; warnings.warn(tr("{f} tiene más filas de las que caben en Excel: se guarda en CSV", f=name))
     path = os.path.join(out_dir, name + ".csv"); df.to_csv(path, index=index); return path
 
 
-def load_table(path):
-    return pd.read_excel(path) if path.lower().endswith(".xlsx") else pd.read_csv(path)
+def load_table(path, original_names=False):
+    """read a results table; original_names: with the (Spanish) column names used in the code"""
+    d = pd.read_excel(path) if path.lower().endswith(".xlsx") else pd.read_csv(path)
+    return d.rename(columns={tr(c): c for c in COLUMNS}) if original_names else d
 
 
 ANALYSES = {   # analysis -> list of (call_type, classify) stages
@@ -655,7 +663,7 @@ def analyze(files, out_dir, model_dir, analysis="classify50", bedding=False, sum
     stages = ANALYSES[analysis]; w = [_STAGE_WEIGHT[c] for _, c in stages]; tot = sum(w)
     res, done = [], 0.0
     for k, (ct, cl) in enumerate(stages):
-        lab = ("Clasificando VUS de 50 kHz" if cl else f"Contando VUS de {ct} kHz") + (f" (paso {k + 1} de {len(stages)})" if len(stages) > 1 else "")
+        lab = (tr("Clasificando VUS de 50 kHz") if cl else tr("Contando VUS de {k} kHz", k=ct)) + (" " + tr("(paso {i} de {n})", i=k + 1, n=len(stages)) if len(stages) > 1 else "")
         def prog(i, n, msg, a=done / tot, b=w[k] / tot, lab=lab):
             if progress: progress(a + b * i / max(n, 1), 1, f"{lab}: {msg}")
         res.append(run(files, out_dir, model_dir, summary=summary, classify=cl, n_models=n_models, device=device, threads=threads,
@@ -666,11 +674,11 @@ def analyze(files, out_dir, model_dir, analysis="classify50", bedding=False, sum
            "errors": [dict(e, analisis=f"{r['call_type']} kHz") for r in res for e in r["errors"]], "device": res[0]["device"],
            "warning": next((r["warning"] for r in res if r.get("warning")), None), "counts": res[0].get("counts")}
     if summary and len(stages) == 2 and all(r.get("counts") for r in res):
-        a, b = (load_table(r["counts"]) for r in res)
+        a, b = (load_table(r["counts"], True) for r in res)
         n50 = a["total"] if "total" in a else a["VUS"]
         s = pd.DataFrame({"archivo": a.archivo, "VUS_50kHz": n50}).merge(b[["archivo", "VUS", "minutos", "ruta"]].rename(columns={"VUS": "VUS_22kHz"}), on="archivo", how="left")
         s["VUS_50kHz_por_minuto"] = (s.VUS_50kHz / s.minutos).round(2); s["VUS_22kHz_por_minuto"] = (s.VUS_22kHz / s.minutos).round(2)
         out["counts"] = save_table(s[["archivo", "VUS_50kHz", "VUS_22kHz", "minutos", "VUS_50kHz_por_minuto", "VUS_22kHz_por_minuto", "ruta"]],
-                                   out_dir, "resumen_50_y_22kHz", table_format)
-    if progress: progress(1, 1, "Listo")
+                                   out_dir, tr("resumen_50_y_22kHz"), table_format)
+    if progress: progress(1, 1, tr("Listo"))
     return out
