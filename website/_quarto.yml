@@ -29,8 +29,6 @@ website:
         text: Performance
       - href: runtime.qmd
         text: Running time
-      - href: https://marce10.github.io/rat_vocalization_alcohol/
-        text: Research
     right:
       - icon: github
         href: https://github.com/maRce10/SqueakID
