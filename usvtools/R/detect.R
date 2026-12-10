@@ -1,7 +1,12 @@
+# recordings in a folder (and its sub-folders), without the copies made by usv_homogenize(), which are found from their originals
+.audio_in <- function(d, recursive = FALSE) {
+  f <- list.files(d, pattern = "\\.(wav|flac|aif|aiff|w64|rf64)$", ignore.case = TRUE, full.names = TRUE, recursive = recursive)
+  f[!grepl("/(copies|convertidas)_250kHz/", f)]
+}
 .usv_list <- function(files, recursive = FALSE) {
   if (length(files) == 1 && dir.exists(files)) {
-    files <- list.files(files, pattern = "\\.(wav|flac|aif|aiff|w64|rf64)$", ignore.case = TRUE, full.names = TRUE, recursive = recursive)
-    files <- files[!grepl("/(copies|convertidas)_250kHz/", files)]   # copies made by usv_homogenize() are found from their originals
+    d <- files; files <- .audio_in(d, recursive); n <- if (recursive) 0 else length(.audio_in(d, TRUE)) - length(files)
+    if (n) message(.tr("Hay {n} grabaciones en subcarpetas que no se incluyen: use recursive = TRUE para incluirlas.", n = n))
   }
   files <- normalizePath(files, winslash = "/", mustWork = TRUE)
   if (!length(files)) stop(.tr("No hay grabaciones (wav, flac o aiff)"), call. = FALSE)

@@ -27,7 +27,7 @@ The program window has three numbered sections that follow these steps. Choose t
 | Control | What it does |
 |---|---|
 | **Add files...** | adds one or more recordings |
-| **Add folder...** | adds every recording in a folder; tick *include sub-folders* to look inside its sub-folders too |
+| **Add folder...** | adds every recording in a folder. If its sub-folders also have recordings, the program asks whether to include them; tick *include sub-folders* to include them without asking |
 | **Remove selected** · **Remove all** | takes recordings off the list (the files are not deleted) |
 | **Homogenize (convert to 250 kHz)** | makes 250-kHz copies of the recordings that need it (below) |
 

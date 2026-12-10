@@ -630,5 +630,21 @@
  "Modelos instalados en {d}": {
   "en": "Models installed in {d}",
   "pt": "Modelos instalados em {d}"
+ },
+ "Hay {n} grabaciones en las subcarpetas de esa carpeta y {m} en la carpeta misma.\n\n¿Incluir también las de las subcarpetas?": {
+  "en": "There are {n} recordings in the sub-folders of that folder and {m} in the folder itself.\n\nInclude the ones in the sub-folders too?",
+  "pt": "Há {n} gravações nas subpastas dessa pasta e {m} na própria pasta.\n\nIncluir também as das subpastas?"
+ },
+ "No": {
+  "en": "No",
+  "pt": "Não"
+ },
+ "Sí, incluirlas": {
+  "en": "Yes, include them",
+  "pt": "Sim, incluí-las"
+ },
+ "Hay {n} grabaciones en subcarpetas que no se incluyen: use recursive = TRUE para incluirlas.": {
+  "en": "There are {n} recordings in sub-folders that are not included: use recursive = TRUE to include them.",
+  "pt": "Há {n} gravações em subpastas que não foram incluídas: use recursive = TRUE para incluí-las."
  }
 }

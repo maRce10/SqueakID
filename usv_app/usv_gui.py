@@ -12,7 +12,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 APP_NAME = "SqueakID"
-VERSION = "0.7.0"
+VERSION = "0.7.1"
 if getattr(sys, "frozen", False):                       # PyInstaller
     BASE = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
 else:
@@ -188,14 +188,13 @@ class App(tk.Tk):
     def add_folder(self):
         d = filedialog.askdirectory(title=tr("Escoja la carpeta con las grabaciones"), mustexist=True)
         if not d: return
-        if self.recursive.get():
-            ps = []
-            for r, ds, fs in os.walk(d):
-                ds[:] = [x for x in ds if x not in (HOMOG_DIR, OLD_HOMOG_DIR)]          # copies made by "Homogeneizar" are found from their originals
-                ps += [os.path.join(r, f) for f in sorted(fs)]
-        else:
-            ps = [os.path.join(d, f) for f in sorted(os.listdir(d))]
-        ps = [p for p in ps if p.lower().endswith(AUDIO_EXT)]
+        ps, sub = [], []                                           # recordings in the folder itself and in its sub-folders
+        for r, ds, fs in os.walk(d):
+            ds[:] = sorted(x for x in ds if x not in (HOMOG_DIR, OLD_HOMOG_DIR))      # copies made by "Homogeneizar" are found from their originals
+            (ps if r == d else sub).extend(os.path.join(r, f) for f in sorted(fs) if f.lower().endswith(AUDIO_EXT))
+        if sub:
+            if self.recursive.get() or messagebox.askyesno(APP_NAME, tr("Hay {n} grabaciones en las subcarpetas de esa carpeta y {m} en la carpeta misma.\n\n¿Incluir también las de las subcarpetas?", n=len(sub), m=len(ps))): ps += sub
+            elif not ps: return
         if not ps: messagebox.showwarning(APP_NAME, tr("No hay archivos de audio (wav, flac, aiff) en esa carpeta.")); return
         self.add(ps)
 

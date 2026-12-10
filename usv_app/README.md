@@ -122,7 +122,7 @@ Prueba con una grabación de 3 minutos, analizada tal cual a 250 kHz y después 
 
 ## Cómo usarlo
 
-1. **Grabaciones:** use "Agregar archivos..." o "Agregar carpeta..." (opcionalmente con subcarpetas). Si el programa avisa que hay grabaciones que no están a 250 kHz, responda **Sí** para homogeneizarlas (ver [Revisión del formato y homogeneización](#revisión-del-formato-y-homogeneización)). Siga cuando el mensaje debajo de la lista esté en verde.
+1. **Grabaciones:** use "Agregar archivos..." o "Agregar carpeta...". Si la carpeta tiene grabaciones en subcarpetas, el programa pregunta si incluirlas (marque *incluir subcarpetas* para incluirlas sin preguntar). Si el programa avisa que hay grabaciones que no están a 250 kHz, responda **Sí** para homogeneizarlas (ver [Revisión del formato y homogeneización](#revisión-del-formato-y-homogeneización)). Siga cuando el mensaje debajo de la lista esté en verde.
 2. **Carpeta de resultados:** escoja dónde guardar los resultados.
 3. **Opciones:**
    - *Análisis*:

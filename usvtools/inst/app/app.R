@@ -98,8 +98,14 @@ server <- function(input, output, session) {
   observeEvent(input$pick_files, add(choose_files()))
   observeEvent(input$pick_folder, {
     d <- choose_dir(tr("Escoja la carpeta con las grabaciones"))
-    if (!is.na(d)) add(list.files(d, pattern = "\\.(wav|flac|aif|aiff|w64|rf64)$", ignore.case = TRUE, full.names = TRUE, recursive = input$recursive))
+    if (is.na(d)) return()
+    rv$main <- usvtools:::.audio_in(d); rv$sub <- setdiff(usvtools:::.audio_in(d, TRUE), rv$main)
+    if (!length(rv$sub) || input$recursive) add(c(rv$main, rv$sub))
+    else showModal(modalDialog(tr("Hay {n} grabaciones en las subcarpetas de esa carpeta y {m} en la carpeta misma.\n\n¿Incluir también las de las subcarpetas?", n = length(rv$sub), m = length(rv$main)),
+      footer = tagList(actionButton("sub_no", tr("No")), actionButton("sub_yes", tr("Sí, incluirlas"), class = "btn-primary"))))
   })
+  observeEvent(input$sub_yes, { removeModal(); add(c(rv$main, rv$sub)) })
+  observeEvent(input$sub_no, { removeModal(); if (length(rv$main)) add(rv$main) })
   observeEvent(input$clear, { rv$files <- character(0); rv$summary <- NULL; rv$msg <- NULL; rv$chk <- NULL })
   observeEvent(input$pick_out, { d <- choose_dir(tr("Escoja la carpeta de resultados")); if (!is.na(d)) rv$out <- d })
   output$out_dir <- renderText(if ({ rv$lang; is.na(rv$out) }) tr("(sin escoger)") else rv$out)
