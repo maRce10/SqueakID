@@ -6,6 +6,7 @@ subtitle: "A visual manual: recordings, options and results"
 ## The workflow in one picture
 
 ```{mermaid}
+%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
 flowchart LR
   A["<b>1. Add recordings</b><br/>files or a whole folder"] --> B{"Format check<br/>(automatic)"}
   B -- "250 kHz ✓" --> D
@@ -51,11 +52,12 @@ The program **only analyses recordings at 250 kHz**, the rate of every recording
 anyone from analysing recordings in another format by mistake.
 
 ```{mermaid}
+%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
 flowchart TD
   A["Recording added to the list"] --> B{"Sampling rate?"}
   B -- "250 kHz" --> OK["✓ ready"]
-  B -- "150–249 kHz or above 250 kHz" --> W["⚠ needs homogenization"]
-  B -- "below 150 kHz, or damaged file" --> X["✗ cannot be analysed<br/>(the program offers to remove it)"]
+  B -- "150–249 kHz<br/>or above 250 kHz" --> W["⚠ needs homogenization"]
+  B -- "below 150 kHz,<br/>or damaged file" --> X["✗ cannot be analysed<br/>(the program offers to remove it)"]
   W --> H["Homogenize: 250-kHz copy of the first channel<br/>saved as FLAC in a sub-folder <code>convertidas_250kHz</code><br/>next to the original"]
   H --> OK2["✓ ready (the copy is analysed,<br/>results refer to the original)"]
 ```
@@ -108,6 +110,7 @@ the same subtype). Record at 250 kHz when possible, and do not compare counts fr
 ### Which analysis should I choose?
 
 ```{mermaid}
+%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
 flowchart TD
   Q1{"Do you need the<br/>subtype of each 50-kHz call?"} -- yes --> Q2{"Do you also need<br/>22-kHz calls?"}
   Q1 -- no --> Q3{"Which calls?"}

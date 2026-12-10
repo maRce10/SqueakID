@@ -42,7 +42,7 @@ number counted by trained people (see [Performance](performance.qmd)).
 
 ## Download
 
-<a class="download-btn" href="https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_instalador.exe">⬇ Download the installer for Windows (about 320 MB)</a>
+<a class="download-btn" href="https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_instalador.exe">⬇ Download the installer for Windows (about 195 MB)</a>
 
 This link always downloads the latest version. Older versions and release notes are on the
 [releases page](https://github.com/maRce10/SqueakID/releases). You do not need a GitHub account.

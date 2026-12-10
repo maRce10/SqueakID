@@ -11,6 +11,7 @@ SqueakID uses models that **learned from examples**: people marked every call in
 what a call looks like. The models are included in the installer, so nothing is sent over the internet.
 
 ```{mermaid}
+%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
 flowchart TD
   S["Recording"] --> C50["<b>50-kHz counter</b>"]
   S --> C22["<b>22-kHz counter</b>"]
@@ -19,7 +20,7 @@ flowchart TD
   FP -- "no" --> V["<b>False-positive filter</b>"] --> O1["Number of 50-kHz calls"]
   FP -- "yes" --> O1
   C22 --> O2["Number of 22-kHz calls"]
-  CL --> O3["50-kHz calls with their subtype"]
+  CL --> O3["50-kHz calls<br/>with their subtype"]
 ```
 
 | Model | What it does | Used in | Recordings |
@@ -61,6 +62,7 @@ It works like the 50-kHz counter, but only looks at the band from 15 to 35 kHz, 
 It looks at the calls in more detail, so it takes longer:
 
 ```{mermaid}
+%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
 flowchart LR
   S["Spectrogram"] --> D["Find the <b>pieces</b><br/>of each call"]
   D --> P["Name each piece<br/>(flat, trill, complex)"]
