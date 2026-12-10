@@ -425,26 +425,30 @@ def convert(files, out_dir, channel=1, progress=None):
         except Exception as e:
             d["convertido"] = ""; d["ajuste"] = f"ERROR: {e}"
         rows.append(d)
-    t = pd.DataFrame(rows); t.to_csv(os.path.join(out_dir, "conversion.csv"), index=False)
+    t = pd.DataFrame(rows); t.rename(columns=LOG_COLUMNS).to_csv(os.path.join(out_dir, "conversion.csv"), index=False)
     if progress: progress(len(files), len(files), tr("Listo"))
     return t
 
 
-HOMOG_DIR = "convertidas_250kHz"   # subfolder (next to the originals) where homogenize() writes 250-kHz mono copies
+HOMOG_DIR = "copies_250kHz"            # subfolder (next to the originals) where homogenize() writes 250-kHz mono copies; same name in every
+OLD_HOMOG_DIR = "convertidas_250kHz"   # language, so that the copies are found again. Before version 0.7.0 it was called OLD_HOMOG_DIR
+# columns of conversion.csv: in English in the file, whatever the language (before 0.7.0 they were in Spanish)
+LOG_COLUMNS = {"archivo": "file", "frecuencia_Hz": "sampling_rate_Hz", "canales": "channels", "duracion_s": "duration_s", "formato": "format",
+               "listo_para_analizar": "ready_to_analyse", "ajuste": "adjustment", "original": "original", "canal_usado": "channel_used", "convertido": "copy"}
 
 
-def _homog_target(path):
-    """where homogenize() puts the 250-kHz copy of a recording: <its folder>/convertidas_250kHz/<name>.flac
+def _homog_target(path, folder=HOMOG_DIR):
+    """where homogenize() puts the 250-kHz copy of a recording: <its folder>/copies_250kHz/<name>.flac
     (<name>_<ext>.flac if another audio file in that folder has the same name)"""
     d, name = os.path.split(os.path.abspath(path)); stem, ext = os.path.splitext(name)
     twins = [f for f in os.listdir(d) if f.lower().endswith(AUDIO_EXT) and os.path.splitext(f)[0] == stem and f != name]
-    return os.path.join(d, HOMOG_DIR, (f"{stem}_{ext.lstrip('.').lower()}" if twins else stem) + ".flac")
+    return os.path.join(d, folder, (f"{stem}_{ext.lstrip('.').lower()}" if twins else stem) + ".flac")
 
 
 def _homog_log(folder):
     p = os.path.join(folder, "conversion.csv")
     try:
-        return pd.read_csv(p, dtype=str) if os.path.exists(p) else pd.DataFrame()
+        return pd.read_csv(p, dtype=str).rename(columns={v: k for k, v in LOG_COLUMNS.items()}) if os.path.exists(p) else pd.DataFrame()
     except Exception:
         return pd.DataFrame()
 
@@ -469,10 +473,12 @@ def check_files(files, channel=1):
         elif i.samplerate < MIN_SR:
             r["estado"], r["motivo"] = "no_se_puede", tr("{hz} Hz es muy baja (mínimo {m} Hz)", hz=i.samplerate, m=MIN_SR)
         else:
-            dst = _homog_target(f); log = _homog_log(os.path.dirname(dst)); ok = False
-            if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(f) and len(log) and "original" in log:
+            for folder in (HOMOG_DIR, OLD_HOMOG_DIR):
+              dst = _homog_target(f, folder); log = _homog_log(os.path.dirname(dst)); ok = False
+              if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(f) and len(log) and "original" in log:
                 m = log[(log.original == r["original"]) & (log.convertido == os.path.normpath(dst))]
                 ok = len(m) > 0 and (i.channels == 1 or str(m.iloc[-1].get("canal_usado", "")) == str(channel))
+              if ok: break
             r["estado"], r["analizar"] = ("convertido", os.path.normpath(dst)) if ok else ("convertir", "")
             r["motivo"] = f"{i.samplerate} Hz"
         rows.append(r)
@@ -481,7 +487,7 @@ def check_files(files, channel=1):
 
 def homogenize(files, channel=1, progress=None):
     """convert the recordings that are not at 250 kHz into 250-kHz mono 16-bit FLAC copies (channel `channel`, the first
-    by default) in a subfolder "convertidas_250kHz" next to each original (originals are never modified; recordings
+    by default) in a subfolder "copies_250kHz" next to each original (originals are never modified; recordings
     already at 250 kHz, with any number of channels, are left as they are). Each subfolder gets a conversion.csv. Returns check_files() after converting: column analizar
     has the file to analyze for every recording that can be analyzed."""
     t = check_files(files, channel); todo = t[t.estado == "convertir"]
@@ -496,7 +502,7 @@ def homogenize(files, channel=1, progress=None):
             d["convertido"] = ""; d["ajuste"] = f"ERROR: {e}"
         log = _homog_log(os.path.dirname(dst)); new = pd.DataFrame([d])
         if len(log) and "original" in log: log = log[log.original != d["original"]]
-        pd.concat([log, new.astype(str)], ignore_index=True).to_csv(os.path.join(os.path.dirname(dst), "conversion.csv"), index=False)
+        pd.concat([log, new.astype(str)], ignore_index=True).rename(columns=LOG_COLUMNS).to_csv(os.path.join(os.path.dirname(dst), "conversion.csv"), index=False)
     if progress: progress(len(todo), max(len(todo), 1), tr("Listo"))
     return check_files(files, channel)
 

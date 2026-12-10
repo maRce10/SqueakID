@@ -579,9 +579,9 @@
   "en": "{n} recordings cannot be analysed (remove them from the list)",
   "pt": "{n} gravações não podem ser analisadas (remova-as da lista)"
  },
- "{n} de {t} grabaciones no están a 250 kHz ({l}). Los modelos solo analizan grabaciones a 250 kHz: homogeneícelas primero con usv_homogenize() (guarda copias a 250 kHz en subcarpetas convertidas_250kHz; los originales no se modifican).": {
-  "en": "{n} of {t} recordings are not at 250 kHz ({l}). The models only analyse recordings at 250 kHz: homogenize them first with usv_homogenize() (it saves 250-kHz copies in convertidas_250kHz sub-folders; the originals are not modified).",
-  "pt": "{n} de {t} gravações não estão em 250 kHz ({l}). Os modelos só analisam gravações em 250 kHz: homogeneíze-as primeiro com usv_homogenize() (salva cópias em 250 kHz em subpastas convertidas_250kHz; os originais não são modificados)."
+ "{n} de {t} grabaciones no están a 250 kHz ({l}). Los modelos solo analizan grabaciones a 250 kHz: homogeneícelas primero con usv_homogenize() (guarda copias a 250 kHz en subcarpetas copies_250kHz; los originales no se modifican).": {
+  "en": "{n} of {t} recordings are not at 250 kHz ({l}). The models only analyse recordings at 250 kHz: homogenize them first with usv_homogenize() (it saves 250-kHz copies in copies_250kHz sub-folders; the originals are not modified).",
+  "pt": "{n} de {t} gravações não estão em 250 kHz ({l}). Os modelos só analisam gravações em 250 kHz: homogeneíze-as primeiro com usv_homogenize() (salva cópias em 250 kHz em subpastas copies_250kHz; os originais não são modificados)."
  },
  "no cierre esta ventana mientras usa el programa": {
   "en": "do not close this window while using the program",

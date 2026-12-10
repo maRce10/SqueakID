@@ -28,7 +28,7 @@ FORMATO DE LAS GRABACIONES
  - Solo se analizan grabaciones a 250 kHz, la frecuencia de todas las grabaciones de entrenamiento. Si alguna está a
    otra frecuencia, no se analiza nada hasta homogeneizarlas.
  - Homogeneizar (botón del programa, o usv_homogenize() en R) guarda una copia a 250 kHz (primer canal, FLAC) de cada
-   grabación que no está a 250 kHz, en una subcarpeta "convertidas_250kHz" junto al original, con conversion.csv.
+   grabación que no está a 250 kHz, en una subcarpeta "copies_250kHz" junto al original, con conversion.csv.
    Los originales no se modifican; al analizar se usan las copias automáticamente. Mínimo 150 kHz.
  - Por debajo de 230 kHz falta parte de la banda (p. ej. sobre 96 kHz a 192 kHz) y se pueden perder llamadas muy
    agudas aunque se homogeneice: interprete esos resultados con cautela y, de ser posible, grabe a 250 kHz.

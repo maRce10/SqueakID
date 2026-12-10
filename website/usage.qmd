@@ -57,7 +57,7 @@ flowchart TD
   B -- "250 kHz" --> OK["✓ ready"]
   B -- "150–249 kHz<br/>or above 250 kHz" --> W["⚠ needs homogenization"]
   B -- "below 150 kHz,<br/>or damaged file" --> X["✗ cannot be analysed<br/>(the program offers to remove it)"]
-  W --> H["Homogenize: 250-kHz copy of the first channel<br/>saved as FLAC in a sub-folder <code>convertidas_250kHz</code><br/>next to the original"]
+  W --> H["Homogenize: 250-kHz copy of the first channel<br/>saved as FLAC in a sub-folder <code>copies_250kHz</code><br/>next to the original"]
   H --> OK2["✓ ready (the copy is analysed,<br/>results refer to the original)"]
 ```
 
@@ -66,13 +66,14 @@ flowchart TD
 2. If there are recordings with ⚠, the program asks whether to homogenize them now. You can also do it later with the
    **Homogenize** button.
 3. **Homogenizing** saves a 250-kHz copy (first channel, 16-bit FLAC) of each ⚠ recording in a sub-folder called
-   `convertidas_250kHz` inside the recording's folder. **The originals are never modified**, and recordings already at 250 kHz
+   `copies_250kHz` inside the recording's folder. **The originals are never modified**, and recordings already at 250 kHz
    are not copied. Each sub-folder has a `conversion.csv` file listing the original file, its sampling rate and channels.
 4. The **Analyse** button does not start while any recording has ⚠ or ✗.
 
 The list always shows the **original** recordings. When you analyse, the program automatically uses the 250-kHz copy of each
 original that needed one, after checking that the copy was made from that same file (and after its last change). If you add the
 same folder again later, it finds the copies already made and does not convert them again. Copies are never counted twice.
+Before version 0.7.0 the sub-folder had a Spanish name (`convertidas_250kHz`); the program still finds those copies.
 
 ::: {.callout-warning}
 ## Converting cannot add what was not recorded
@@ -158,7 +159,7 @@ Results tables are saved as **Excel** files (`.xlsx`, the default) or, if you ch
 
 The column names of the summary tables (`file`, `USVs`, `minutes`, `USVs_per_minute`, `path`...) and the names of the last files of
 the list are in the language of the program: use the same language for tables you want to join later. `total` is all subtypes
-together. The `conversion.csv` files always have Spanish column names.
+together.
 
 Counts are of **whole calls**: pieces less than 5 ms apart are one call. The 50-kHz subtypes are `flat`, `trill`, `complex`
 and the composite subtypes `complex-flat`, `complex-trills`, `step-flat`, `step-flat trills` and `step-trills trills`.
@@ -175,7 +176,7 @@ program's boxes for the same seconds):
 
 - To compare sessions of different length, use **calls per minute**, or set *Analyse only the first ... minutes* to the
   same number for all of them.
-- Keep the original recordings and the `convertidas_250kHz` folders together; the program uses them to find the copies.
+- Keep the original recordings and the `copies_250kHz` folders together; the program uses them to find the copies.
 - If the rat's microphone is not on the first channel, split that channel first (for example in Audacity or Raven).
 - For recordings made below 230 kHz, prefer **Classify 50 kHz** and take the total of `subtype_counts.xlsx`, which
   is less affected by the missing high frequencies than the counter.
@@ -189,7 +190,7 @@ analyse recordings that are not at 250 kHz until they are homogenized, and it us
 library(usvtools)
 usv_language("en")                              # messages and tables: "es" (Spanish, default), "en" or "pt"
 usv_check_format("folder/with/recordings")      # sampling rate of each recording and whether it needs homogenizing
-usv_homogenize("folder/with/recordings")        # 250-kHz copies in convertidas_250kHz sub-folders
+usv_homogenize("folder/with/recordings")        # 250-kHz copies in copies_250kHz sub-folders
 usv_detect("folder/with/recordings", "folder/for/results")                          # classify 50-kHz calls
 usv_detect("folder/with/recordings", "folder/for/results", analysis = "count50_22", bedding = FALSE)
 usv_app(language = "en")                        # the interface in the web browser

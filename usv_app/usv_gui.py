@@ -5,7 +5,7 @@ Se empaqueta para Windows, macOS y Ubuntu con PyInstaller (.github/workflows/bui
 Uso de desarrollo: python usv_gui.py [--files a.flac b.flac] [--out carpeta]
 Formato: solo se analizan grabaciones a 250 kHz (en las de varios canales se usa el primero). Al agregar grabaciones se
 revisa su frecuencia de muestreo; las que no estén a 250 kHz hay que homogeneizarlas (copias a 250 kHz en una subcarpeta
-convertidas_250kHz junto a los originales).
+copies_250kHz junto a los originales).
 """
 import os, sys, json, textwrap, threading, queue, time, traceback, subprocess, argparse
 import tkinter as tk
@@ -24,7 +24,7 @@ from usv_i18n import tr, LANGS
 TABLE_FORMATS = {"Excel (.xlsx)": "xlsx", "CSV (.csv)": "csv"}   # menu label -> usvdetect table_format
 MODEL_DIR = os.environ.get("USVTOOLS_MODELS") or os.path.join(BASE, "modelos")
 AUDIO_EXT = (".wav", ".flac", ".aif", ".aiff", ".w64", ".rf64")   # = usvdetect.AUDIO_EXT
-HOMOG_DIR = "convertidas_250kHz"                                   # = usvdetect.HOMOG_DIR
+HOMOG_DIR, OLD_HOMOG_DIR = "copies_250kHz", "convertidas_250kHz"      # = usvdetect.HOMOG_DIR, OLD_HOMOG_DIR
 MARK = {"listo": "✓", "convertido": "✓", "convertir": "⚠", "no_se_puede": "✗"}
 
 
@@ -191,7 +191,7 @@ class App(tk.Tk):
         if self.recursive.get():
             ps = []
             for r, ds, fs in os.walk(d):
-                ds[:] = [x for x in ds if x != HOMOG_DIR]          # copies made by "Homogeneizar" are found from their originals
+                ds[:] = [x for x in ds if x not in (HOMOG_DIR, OLD_HOMOG_DIR)]          # copies made by "Homogeneizar" are found from their originals
                 ps += [os.path.join(r, f) for f in sorted(fs)]
         else:
             ps = [os.path.join(d, f) for f in sorted(os.listdir(d))]

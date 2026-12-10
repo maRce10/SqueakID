@@ -99,12 +99,12 @@ El programa **solo analiza grabaciones a 250 kHz**, la frecuencia de todas las g
 
    Debajo de la lista, un mensaje en verde o rojo resume el estado.
 2. Si hay grabaciones con **⚠**, el programa avisa que hay que **homogeneizarlas** y pregunta si hacerlo ahora. También se puede hacer después con el botón **Homogeneizar (convertir a 250 kHz)**.
-3. **Homogeneizar** guarda una copia a 250 kHz (primer canal, FLAC de 16 bits) de cada grabación con ⚠, en una subcarpeta **`convertidas_250kHz`** dentro de la carpeta de esa grabación. Los originales no se modifican, y las grabaciones que ya están a 250 kHz no se copian. Cada subcarpeta tiene un `conversion.csv` con la ruta original, la frecuencia y los canales originales y el ajuste hecho.
+3. **Homogeneizar** guarda una copia a 250 kHz (primer canal, FLAC de 16 bits) de cada grabación con ⚠, en una subcarpeta **`copies_250kHz`** dentro de la carpeta de esa grabación. Los originales no se modifican, y las grabaciones que ya están a 250 kHz no se copian. Cada subcarpeta tiene un `conversion.csv` con la ruta original, la frecuencia y los canales originales y el ajuste hecho.
 4. El botón **Analizar** no corre los modelos mientras haya grabaciones con ⚠ o ✗. Al analizar, el programa usa automáticamente las copias a 250 kHz en lugar de los originales.
 
-**Cómo distingue el programa originales y copias:** la lista siempre muestra las grabaciones originales. Para cada original que no está a 250 kHz, el programa busca su copia en `convertidas_250kHz/<nombre>.flac`, en la misma carpeta del original, y comprueba en el `conversion.csv` de esa subcarpeta que fue hecha a partir de ese archivo y después de su última modificación. Si la copia es válida, el original queda con ✓ y al analizar se usa la copia; los originales a 250 kHz se analizan tal cual. Si en la lista quedan a la vez un original y su copia, se analiza una sola vez.
+**Cómo distingue el programa originales y copias:** la lista siempre muestra las grabaciones originales. Para cada original que no está a 250 kHz, el programa busca su copia en `copies_250kHz/<nombre>.flac`, en la misma carpeta del original, y comprueba en el `conversion.csv` de esa subcarpeta que fue hecha a partir de ese archivo y después de su última modificación. Si la copia es válida, el original queda con ✓ y al analizar se usa la copia; los originales a 250 kHz se analizan tal cual. Si en la lista quedan a la vez un original y su copia, se analiza una sola vez.
 
-Si después vuelve a agregar la misma carpeta, el programa encuentra las copias ya hechas y no las vuelve a convertir. Solo lo hace si el original cambió. Al agregar una carpeta con subcarpetas, las carpetas `convertidas_250kHz` se omiten, para no contar dos veces la misma grabación.
+Antes de la versión 0.7.0 la subcarpeta se llamaba `convertidas_250kHz`; el programa sigue reconociendo esas copias. Si después vuelve a agregar la misma carpeta, el programa encuentra las copias ya hechas y no las vuelve a convertir. Solo lo hace si el original cambió. Al agregar una carpeta con subcarpetas, las carpetas `copies_250kHz` se omiten, para no contar dos veces la misma grabación.
 
 **Grabaciones de varios canales:** se analiza siempre el **primer canal**, tanto en grabaciones a 250 kHz (que no se convierten) como en las copias homogeneizadas. Si el micrófono de la rata está en otro canal, separe ese canal antes (por ejemplo en Audacity o Raven).
 
@@ -167,7 +167,7 @@ Las tablas de resultados se guardan en Excel (`.xlsx`) o, si se escoge en *Forma
 | `ajustes_de_formato.xlsx` | Grabaciones analizadas a partir de su copia a 250 kHz (con la ruta de la copia) y grabaciones de varios canales (se analizó el canal 1), si las hay |
 | `errors.xlsx` | Grabaciones que no se pudieron analizar y por qué (si las hay) |
 
-Los nombres de las columnas y los de `resumen_50_y_22kHz`, `ajustes_de_formato` y `ADVERTENCIA_22kHz` salen en el idioma del programa. Use el mismo idioma para las tablas que después vaya a unir. `conversion.csv` siempre tiene los nombres de columnas en español.
+Los nombres de las columnas y los de `resumen_50_y_22kHz`, `ajustes_de_formato` y `ADVERTENCIA_22kHz` salen en el idioma del programa. Use el mismo idioma para las tablas que después vaya a unir. `conversion.csv` siempre tiene los nombres de columnas en inglés.
 
 **Todos los resultados se refieren a la grabación original**, también cuando se analizó su copia homogeneizada a 250 kHz: los nombres de las tablas, la columna `archivo` y la columna `ruta` son los del original, y los tiempos son los mismos (remuestrear no cambia los tiempos), así que las tablas de Raven se pueden abrir sobre el original o sobre la copia. `ajustes_de_formato.xlsx` indica qué grabaciones se analizaron a partir de su copia y dónde está. Si dos grabaciones de carpetas distintas tienen el mismo nombre, la segunda lleva `_2` en sus resultados (la columna `ruta` dice cuál es cuál).
 
@@ -221,7 +221,7 @@ El mismo motor está disponible en el paquete de R **usvtools** (carpeta `usvtoo
 
 ```r
 usvtools::usv_check_format("carpeta/con/grabaciones")   # frecuencia de cada grabación y si hay que homogeneizarla
-usvtools::usv_homogenize("carpeta/con/grabaciones")     # copias a 250 kHz en subcarpetas convertidas_250kHz
+usvtools::usv_homogenize("carpeta/con/grabaciones")     # copias a 250 kHz en subcarpetas copies_250kHz
 usvtools::usv_detect("carpeta/con/grabaciones", "carpeta/resultados")   # clasificar VUS de 50 kHz
 usvtools::usv_detect("carpeta/con/grabaciones", "carpeta/resultados", analysis = "count50_22", bedding = FALSE)
 # analysis: "count50", "count22", "count50_22", "classify50" o "classify50_count22"; bedding = TRUE avisa del desempeño pobre de 22 kHz

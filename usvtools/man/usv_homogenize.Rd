@@ -18,6 +18,6 @@ invisibly, the result of \code{usv_check_format()} after converting.
 }
 \description{
 Writes a 250-kHz copy (first channel, 16-bit FLAC) of every recording that is not at 250 kHz, in a subfolder
-\code{convertidas_250kHz} next to each original, with a \code{conversion.csv}. The originals are not modified and
+\code{copies_250kHz} next to each original, with a \code{conversion.csv}. The originals are not modified and
 recordings already at 250 kHz are not copied. \code{usv_detect()} then analyzes the copies automatically.
 }

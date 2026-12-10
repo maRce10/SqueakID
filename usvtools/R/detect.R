@@ -1,7 +1,7 @@
 .usv_list <- function(files, recursive = FALSE) {
   if (length(files) == 1 && dir.exists(files)) {
     files <- list.files(files, pattern = "\\.(wav|flac|aif|aiff|w64|rf64)$", ignore.case = TRUE, full.names = TRUE, recursive = recursive)
-    files <- files[!grepl("/convertidas_250kHz/", files, fixed = TRUE)]   # copies made by usv_homogenize() are found from their originals
+    files <- files[!grepl("/(copies|convertidas)_250kHz/", files)]   # copies made by usv_homogenize() are found from their originals
   }
   files <- normalizePath(files, winslash = "/", mustWork = TRUE)
   if (!length(files)) stop(.tr("No hay grabaciones (wav, flac o aiff)"), call. = FALSE)
@@ -26,7 +26,7 @@ usv_check_format <- function(files, recursive = FALSE) {
 #' Homogenize recordings to 250 kHz
 #'
 #' Writes a 250-kHz copy (first channel, 16-bit FLAC) of every recording that is not at 250 kHz, in a subfolder
-#' \code{convertidas_250kHz} next to each original, with a \code{conversion.csv}. The originals are not modified and
+#' \code{copies_250kHz} next to each original, with a \code{conversion.csv}. The originals are not modified and
 #' recordings already at 250 kHz are not copied. \code{usv_detect()} then analyzes the copies automatically.
 #' @inheritParams usv_check_format
 #' @param progress optional function(i, n, message) called to report progress.
@@ -75,7 +75,7 @@ usv_detect <- function(files, out_dir, analysis = c("classify50", "count50", "co
   bad <- chk[chk$estado == "no_se_puede", ]; conv <- chk[chk$estado == "convertir", ]
   if (nrow(bad)) stop(.tr("{n} grabaciones no se pueden analizar (quítelas de la lista)", n = nrow(bad)), ":\n",
                       paste0("  ", basename(bad$original), ": ", bad$motivo, collapse = "\n"), call. = FALSE)
-  if (nrow(conv)) stop(.tr("{n} de {t} grabaciones no están a 250 kHz ({l}). Los modelos solo analizan grabaciones a 250 kHz: homogeneícelas primero con usv_homogenize() (guarda copias a 250 kHz en subcarpetas convertidas_250kHz; los originales no se modifican).",
+  if (nrow(conv)) stop(.tr("{n} de {t} grabaciones no están a 250 kHz ({l}). Los modelos solo analizan grabaciones a 250 kHz: homogeneícelas primero con usv_homogenize() (guarda copias a 250 kHz en subcarpetas copies_250kHz; los originales no se modifican).",
                            n = nrow(conv), t = nrow(chk), l = paste(utils::head(basename(conv$original), 5), collapse = ", ")), call. = FALSE)
   if (isTRUE(bedding) && grepl("22", analysis))
     warning(.usv_py()$usv_i18n$tr(.usv_py()$WARN_22_BEDDING), call. = FALSE)

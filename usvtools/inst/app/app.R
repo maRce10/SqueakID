@@ -71,13 +71,13 @@ server <- function(input, output, session) {
     if (!is.null(rv$chk) && any(rv$chk$estado == "convertir"))
       showModal(modalDialog(title = tr("Hay que homogeneizar"),
         tr("{n} de {t} grabaciones no están a 250 kHz.\n\nLos modelos se entrenaron con grabaciones a 250 kHz y solo analizan grabaciones a esa frecuencia, así que hay que homogeneizarlas: se guardan copias a 250 kHz en una subcarpeta \"{d}\" junto a cada original (los originales no se modifican).\n\n¿Homogeneizar ahora?",
-           n = sum(rv$chk$estado == "convertir"), t = nrow(rv$chk), d = "convertidas_250kHz"),
+           n = sum(rv$chk$estado == "convertir"), t = nrow(rv$chk), d = "copies_250kHz"),
         footer = tagList(modalButton(tr("Después")), actionButton("homog2", tr("Homogeneizar ahora"), class = "btn-primary"))))
   }
   session$onSessionEnded(function() stopApp())
   add <- function(f) {
     f <- f[!is.na(f) & grepl("\\.(wav|flac|aif|aiff|w64|rf64)$", f, ignore.case = TRUE)]
-    f <- f[!grepl("/convertidas_250kHz/", f, fixed = TRUE)]
+    f <- f[!grepl("/(copies|convertidas)_250kHz/", f)]
     rv$files <- unique(c(rv$files, normalizePath(f, winslash = "/"))); review()
   }
   do_homog <- function() {
