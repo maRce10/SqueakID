@@ -7,7 +7,7 @@ subtitle: "What SqueakID uses to find, count and classify calls"
 library(knitr); ds <- read.csv("data/dataset_summary.csv")
 ```
 
-SqueakID uses models that **learned from examples**: people marked every call in many recordings, and the models learned from them
+SqueakID uses models that **learned from examples**: trained observers marked every call in many recordings, and the models learned from them
 what a call looks like. The models are included in the installer, so nothing is sent over the internet.
 
 ```{mermaid}

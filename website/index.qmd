@@ -38,7 +38,7 @@ the counts per recording.
 
 **How well does it work?** On recordings that were never used to train it, the program finds about 9 of every 10 calls, and
 about 9 of every 10 of its detections are real calls. The number of calls it counts per recording almost exactly matches the
-number counted by trained people (see [Performance](performance.qmd)).
+number counted manually by trained observers (see [Performance](performance.qmd)).
 
 ## Download
 

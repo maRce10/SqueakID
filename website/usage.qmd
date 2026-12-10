@@ -167,7 +167,7 @@ and the composite subtypes `complex-flat`, `complex-trills`, `step-flat`, `step-
 ### Checking the detections in Raven
 
 Open a recording in Raven and then *File → Open Selection Table* with its `.Table.1.selections.txt`. Each call appears as a box
-on the spectrogram, with its subtype in the table. This is what it looks like (top: boxes drawn by a person; bottom: the
+on the spectrogram, with its subtype in the table. This is what it looks like (top: boxes drawn by hand; bottom: the
 program's boxes for the same seconds):
 
 ![A few seconds of a test recording: manual annotations (top) and the program's output (bottom).](figures/example_50khz.png)
