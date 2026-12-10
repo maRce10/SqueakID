@@ -151,7 +151,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Performance</h1>
-<p class="subtitle lead">How well the program agrees with trained people, on recordings it never saw</p>
+<p class="subtitle lead">How well the program agrees with manual annotations, on recordings it never saw</p>
 </div>
 
 
@@ -170,14 +170,9 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="how-performance-was-measured" class="level2">
 <h2 class="anchored" data-anchor-id="how-performance-was-measured">How performance was measured</h2>
-<p>Every number on this page comes from <strong>test recordings</strong>: recordings that were set aside and never used to train the models. In each of them, trained people had marked every call. We ran the program exactly as a user would and compared its output with the people’s annotations.</p>
-<p>A detection counts as <strong>correct</strong> when it overlaps a call marked by a person by at least half of their combined duration, and each annotated call can be matched by only one detection. From these matches:</p>
+<p>Every number on this page comes from <strong>test recordings</strong>: recordings that were set aside and never used to train the models. In each of them, trained observers had marked every call by hand (the <strong>manual annotations</strong>). We ran the program exactly as a user would and compared its output with the manual annotations.</p>
+<p>A detection counts as <strong>correct</strong> when it overlaps a manually annotated call by at least half of their combined duration, and each annotated call can be matched by only one detection. From these matches:</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Measure</th>
@@ -203,17 +198,30 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><strong>Count agreement</strong></td>
-<td>Do the program’s counts per recording match the people’s? Measured with the concordance correlation coefficient (CCC): 1 means all recordings lie exactly on the diagonal of the plots below</td>
+<td>Do the program’s counts per recording match the manual counts? Measured with the <a href="#ccc">CCC</a> (1 = identical)</td>
 <td>0.99</td>
 </tr>
 <tr class="odd">
 <td><strong>Subtype accuracy</strong></td>
-<td>Of the calls found, what share get the same subtype the person gave?</td>
+<td>Of the calls found, what share get the same subtype as in the manual annotation?</td>
 <td>83 %</td>
 </tr>
 </tbody>
 </table>
 <p>For many studies the <strong>count per recording</strong> is what matters. Missed calls and false detections partly cancel out, so counts can agree very well even when recall and precision are not perfect.</p>
+<div id="ccc" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+What is the CCC?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong>concordance correlation coefficient</strong> (CCC) summarizes how close the dots of a plot are to the dashed diagonal, where the program and the manual annotation give the same value. <strong>1</strong> is a perfect match and <strong>0</strong> means no agreement. It is stricter than an ordinary correlation: if the program always counted twice as many calls, the correlation would still be perfect, but the CCC would be low.</p>
+</div>
+</div>
 </section>
 <section id="counting-50-khz-calls" class="level2">
 <h2 class="anchored" data-anchor-id="counting-50-khz-calls">Counting 50-kHz calls</h2>
@@ -265,7 +273,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="performance_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="1950"></p>
-<figcaption>50-kHz calls per test recording, counted by people and by the program.</figcaption>
+<figcaption>50-kHz calls per test recording, counted manually and by the program.</figcaption>
 </figure>
 </div>
 </div>
@@ -310,7 +318,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="performance_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="2400"></p>
-<figcaption>22-kHz calls per test recording, counted by people and by the program, in recordings without and with bedding. The two panels have different scales. Larger dots are several recordings with the same counts.</figcaption>
+<figcaption>22-kHz calls per test recording, counted manually and by the program, in recordings without and with bedding. The two panels have different scales. Larger dots are several recordings with the same counts.</figcaption>
 </figure>
 </div>
 </div>
@@ -357,13 +365,13 @@ ul.task-list li input[type="checkbox"] {
 <p><em>Cohen’s kappa</em> measures subtype agreement after discounting the agreement expected by chance (0 = chance, 1 = perfect; above 0.6 is usually considered substantial).</p>
 <section id="number-of-calls-per-recording" class="level3">
 <h3 class="anchored" data-anchor-id="number-of-calls-per-recording">Number of calls per recording</h3>
-<p>The classifier also finds about as many calls per recording as the people did (count agreement CCC = 0.999).</p>
+<p>The classifier also finds about as many calls per recording as the manual annotation (count agreement CCC = 0.999).</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="performance_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="1950"></p>
-<figcaption>50-kHz calls per test recording, counted by people and found by the classifier.</figcaption>
+<figcaption>50-kHz calls per test recording, counted manually and found by the classifier.</figcaption>
 </figure>
 </div>
 </div>
@@ -371,13 +379,13 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="proportion-of-each-subtype-per-recording" class="level3">
 <h3 class="anchored" data-anchor-id="proportion-of-each-subtype-per-recording">Proportion of each subtype per recording</h3>
-<p>Many studies compare the <strong>proportion</strong> of each subtype between groups of animals. Each panel is one subtype; each dot is one test recording: the share of its calls that people gave that subtype (horizontal) and the share the program gave it (vertical). Recordings with fewer than 20 calls are left out, because with so few calls a single call changes the shares a lot (for example, 1 call of 1 is 100 %).</p>
+<p>Many studies compare the <strong>proportion</strong> of each subtype between groups of animals. Each panel is one subtype; each dot is one test recording: the share of its calls that have that subtype in the manual annotation (horizontal) and according to the program (vertical). The two axes of a panel have the same scale. The <a href="#ccc">CCC</a> of each subtype is above its panel. Recordings with fewer than 20 calls are left out, because with so few calls a single call changes the shares a lot (for example, 1 call of 1 is 100 %).</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="performance_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="3000"></p>
-<figcaption>Share of each subtype in each test recording, according to people and to the program.</figcaption>
+<figcaption>Share of each subtype in each test recording, according to the manual annotation and to the program. CCC: agreement between the two (1 = perfect).</figcaption>
 </figure>
 </div>
 </div>
@@ -392,7 +400,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
-<p>The share of each subtype in all test recordings together is very close between the program and the people. Per recording, the common subtypes (<em>trill</em>, <em>flat</em>) agree closely; rare subtypes, which make up a few percent of the calls, scatter more because a handful of calls changes their share a lot.</p>
+<p>The share of each subtype in all test recordings together is very close between the program and the manual annotation. Per recording, the common subtypes (<em>trill</em>, <em>flat</em>) agree closely; rare subtypes, which make up a few percent of the calls, scatter more because a handful of calls changes their share a lot.</p>
 </section>
 <section id="which-subtypes-are-hardest" class="level3">
 <h3 class="anchored" data-anchor-id="which-subtypes-are-hardest">Which subtypes are hardest</h3>
@@ -401,7 +409,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="performance_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="2100"></p>
-<figcaption>Share of the calls of each subtype (annotated by people) that the program found and labelled with the same subtype.</figcaption>
+<figcaption>Share of the calls of each subtype (manual annotation) that the program found and labelled with the same subtype.</figcaption>
 </figure>
 </div>
 </div>
