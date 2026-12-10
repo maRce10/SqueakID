@@ -15,15 +15,14 @@ th <- theme_minimal(base_size = 13) +
 pct <- function(x) sprintf("%.0f %%", 100 * x)
 cm <- read.csv("data/count_metrics.csv"); cr <- read.csv("data/count_per_recording.csv")
 km <- read.csv("data/classifier_metrics.csv"); ks <- read.csv("data/classifier_per_subtype.csv")
-kc <- read.csv("data/classify_counts.csv"); kc <- kc[kc$source %in% c("observed", "predicted_fast"), ]
-kc$source[kc$source == "predicted_fast"] <- "predicted"
+kc <- read.csv("data/classify_counts.csv")
 ccc <- function(x, y) 2 * cov(x, y) * (length(x) - 1) / length(x) / (var(x) * (length(x) - 1) / length(x) + var(y) * (length(y) - 1) / length(y) + (mean(x) - mean(y))^2)
 ```
 
 ## How performance was measured
 
-Every number on this page comes from **test recordings**: recordings that were set aside before training and never used to
-build or tune the models ([how the data were split](training.qmd#training-and-test-recordings)). In each of them, trained people
+Every number on this page comes from **test recordings**: recordings that were set aside and never used to
+train the models. In each of them, trained people
 had marked every call. We ran the program exactly as a user would and compared its output with the people's annotations.
 
 A detection counts as **correct** when it overlaps a call marked by a person by at least half of their combined duration, and
@@ -43,8 +42,8 @@ agree very well even when recall and precision are not perfect.
 ## Counting 50-kHz calls
 
 ```{r}
-x <- subset(cm, call_type == "50 kHz" & filter == "installed"); x <- x[order(x$condition), ]
-kable(data.frame(Recordings = paste0(tools::toTitleCase(x$condition), " (", x$recordings, ")"),
+x <- subset(cm, call_type == "50 kHz"); x <- x[order(x$condition), ]
+kable(data.frame(Recordings = paste0(sub("^w", "W", x$condition), " (", x$recordings, ")"),
                  `Calls annotated` = format(x$annotated_calls, big.mark = ","), Recall = pct(x$recall), Precision = pct(x$precision),
                  F1 = sprintf("%.2f", x$f1), `Count agreement (CCC)` = sprintf("%.2f", x$count_ccc), check.names = FALSE),
       align = "lrrrrr")
@@ -64,24 +63,15 @@ ggplot(d, aes(observed, predicted, colour = condition)) +
   labs(x = "50-kHz calls counted by people", y = "50-kHz calls counted by the program") + th
 ```
 
-**Without bedding**, the counter adds the [false-positive filter](training.qmd#the-false-positive-filter), which removes doubtful
-detections:
-
-```{r}
-x <- subset(cm, call_type == "50 kHz" & condition == "without bedding")
-kable(data.frame(Filter = c("installed" = "With the false-positive filter (current)", "confidence filter only (before v0.5.0)" = "Without it (versions before 0.5.0)")[x$filter],
-                 Recall = pct(x$recall), Precision = pct(x$precision), F1 = sprintf("%.2f", x$f1), `Count agreement (CCC)` = sprintf("%.2f", x$count_ccc),
-                 check.names = FALSE), row.names = FALSE, align = "lrrrr")
-```
-
-The remaining extra detections without bedding come almost entirely from two recordings, which may contain calls that were not
+**Without bedding**, the counter also applies a [false-positive filter](models.qmd#false-positive-filter), which removes doubtful
+detections; the numbers above include it. The extra detections without bedding come almost entirely from two recordings, which may contain calls that were not
 annotated. With only four test recordings in this environment, these numbers are less precise than those with bedding.
 
 ## Counting 22-kHz calls
 
 ```{r}
 x <- subset(cm, call_type == "22 kHz"); x <- x[order(x$condition, decreasing = TRUE), ]
-kable(data.frame(Recordings = paste0(tools::toTitleCase(x$condition), " (", x$recordings, ")"), `Calls annotated` = x$annotated_calls,
+kable(data.frame(Recordings = paste0(sub("^w", "W", x$condition), " (", x$recordings, ")"), `Calls annotated` = x$annotated_calls,
                  Recall = pct(x$recall), Precision = pct(x$precision), F1 = sprintf("%.2f", x$f1), check.names = FALSE), align = "lrrrr")
 ```
 
@@ -107,11 +97,11 @@ detection in Raven.
 
 ## Classifying 50-kHz calls into subtypes
 
-The classifier was tested on the 18 test recordings of the subtype set (home cage with bedding; the only set with subtype
-annotations).
+The classifier was tested on the 18 test recordings with subtype annotations, all made with
+bedding.
 
 ```{r}
-x <- km[2, ]
+x <- km
 kable(data.frame(Recall = pct(x$recall), Precision = pct(x$precision), `Subtype accuracy` = pct(x$subtype_accuracy),
                  `Cohen's kappa` = sprintf("%.2f", x$kappa), check.names = FALSE), align = "rrrr")
 ```
@@ -203,29 +193,24 @@ ggplot(ks, aes(detected_and_correct, subtype)) + geom_col(fill = BLUE, width = 0
 ```
 
 The common subtypes (*trill*, *flat*, *step-trills trills*, *complex*) are recognized well. The composite subtypes
-*complex-flat* and *complex-trills* are the hardest: they are rare and look like neighbouring subtypes, and trained people do
-not always agree on them either. Results for rare composite subtypes should be interpreted with caution.
-
-::: {.callout-note collapse="true"}
-## One model or four?
-Versions before 0.6.0 offered an "accurate" setting that averaged four copies of the classifier. It was barely better
-(subtype accuracy `r pct(km$subtype_accuracy[1])` against `r pct(km$subtype_accuracy[2])`, kappa `r sprintf("%.2f", km$kappa[1])`
-against `r sprintf("%.2f", km$kappa[2])`) and took about four times longer, so the program now uses a single copy.
-:::
+*complex-flat* and *complex-trills* are the hardest: they are rare and look like neighbouring subtypes. Results for rare composite subtypes should be interpreted with caution.
 
 ## Summary
 
 ```{r}
-g <- function(ct, cond) subset(cm, call_type == ct & condition == cond & filter == "installed")
+g <- function(ct, cond) subset(cm, call_type == ct & condition == cond)
 a <- g("50 kHz", "with bedding"); b <- g("50 kHz", "without bedding"); c22 <- g("22 kHz", "without bedding"); d22 <- g("22 kHz", "with bedding")
 kable(data.frame(
   Analysis = c("Count 50 kHz", "Count 50 kHz", "Count 22 kHz", "Count 22 kHz", "Classify 50 kHz"),
   Environment = c("with bedding", "without bedding", "without bedding", "with bedding", "with bedding"),
-  Recall = pct(c(a$recall, b$recall, c22$recall, d22$recall, km$recall[2])),
-  Precision = pct(c(a$precision, b$precision, c22$precision, d22$precision, km$precision[2])),
+  Recall = pct(c(a$recall, b$recall, c22$recall, d22$recall, km$recall)),
+  Precision = pct(c(a$precision, b$precision, c22$precision, d22$precision, km$precision)),
   `Count agreement` = c(sprintf("%.2f", c(a$count_ccc, b$count_ccc, c22$count_ccc)), "—", sprintf("%.2f", cc)),
-  Use = c("✓", "✓ (fewer test data)", "✓", "⚠ check in Raven", paste0("✓ subtype accuracy ", pct(km$subtype_accuracy[2]))),
+  Use = c("✓", "✓ (fewer test data)", "✓", "⚠ check in Raven", paste0("✓ subtype accuracy ", pct(km$subtype_accuracy))),
   check.names = FALSE), align = "llrrrl")
 ```
 
 The classifier was only tested on recordings with bedding, the only ones with subtype annotations.
+
+How these models were developed, and the versions they were compared with, is documented on the
+[research site](https://marce10.github.io/rat_vocalization_alcohol/).

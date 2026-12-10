@@ -90,7 +90,7 @@ Si después vuelve a agregar la misma carpeta, el programa encuentra las copias 
 - de **230 kHz en adelante** se conserva toda la banda que usan los modelos;
 - **entre 150 y 230 kHz** falta la parte alta de la banda (por ejemplo, por encima de 96 kHz en grabaciones a 192 kHz), y se pueden perder o clasificar mal las llamadas más agudas. Hay que interpretar esos resultados con cautela y, de ser posible, grabar a 250 kHz.
 
-Prueba con una grabación de C3188 de 3 minutos, analizada tal cual a 250 kHz y después convertida a 192 kHz y estéreo y homogeneizada de nuevo a 250 kHz:
+Prueba con una grabación de 3 minutos, analizada tal cual a 250 kHz y después convertida a 192 kHz y estéreo y homogeneizada de nuevo a 250 kHz:
 
 | Análisis | 250 kHz original | 192 kHz remuestreada |
 |---|---|---|
@@ -152,30 +152,28 @@ Subtipos: `flat`, `trill`, `complex` y los compuestos `complex-flat`, `complex-t
 
 ## Desempeño
 
-Evaluado en 18 grabaciones de prueba independientes de C3188, que no se usaron para entrenar:
+Evaluado en 18 grabaciones de prueba independientes con burucha, que no se usaron para entrenar:
 
 - Detecta el 93 % de las vocalizaciones, y el 89 % de las detecciones son vocalizaciones reales.
 - Subtipo correcto en el 83 % de los casos (kappa 0.75; flat 80 %, trill 84 %, subtipos compuestos 32–73 %). Los subtipos compuestos poco frecuentes deben interpretarse con cautela.
 - Las proporciones de subtipos por grabación coinciden en un 95 % (mediana) con la clasificación manual.
-- Desde la versión 0.6.0 el programa usa un solo juego de modelos de clasificación. Antes promediaba 4 (opción "Preciso"), que daba casi lo mismo (subtipo correcto 84.5 %, kappa 0.77) y tardaba unas 4 veces más.
 - Desde la versión 0.6.0 el programa se llama **SqueakID** (antes "Analizar VUS"). El instalador nuevo reemplaza la versión anterior y quita sus accesos directos.
 
 **Contar VUS de 50 kHz** (detector liviano; una llamada se cuenta como acierto si se solapa al menos 50 % con la anotada; las de 22 kHz no cuentan):
 
 | Grabaciones de prueba | Detecta | Detecciones reales | F1 |
 |---|---|---|---|
-| C3188 (con burucha, 18 grabaciones) | 93 % | 91 % | 0.92 |
-| Proyecto anterior, con burucha (11 grabaciones) | 93 % | 88 % | 0.90 |
-| Proyecto anterior, sin burucha (campo abierto, 4 grabaciones) | 89 % | 76 % | 0.82 |
+| Con burucha (29 grabaciones) | 93 % | 90 % | 0.92 |
+| Sin burucha (campo abierto, 4 grabaciones) | 89 % | 76 % | 0.82 |
 
-**Filtro de falsos positivos** (análogo al Random Forest de ohun). Cuando la casilla *Las grabaciones tienen burucha* **no** está marcada, cada detección de 50 kHz pasa por un segundo filtro: una regresión logística que, con 24 medidas de la detección (probabilidades del detector, duración, frecuencia pico y su variación, ancho de banda, entropía, relación señal/ruido contra el ruido alrededor, detecciones vecinas), decide si es una llamada o una detección falsa. Se entrenó con detecciones "fuera de muestra" de las grabaciones de entrenamiento (el detector se reentrenó en 4 particiones para que cada grabación se analizara con un modelo que no la vio). En las grabaciones sin burucha sube la precisión de 69 % a 76 % y el F1 de 0.78 a 0.82 (la concordancia del conteo por grabación, de 0.92 a 0.96). En grabaciones con burucha no mejoraba (F1 0.92 y 0.90 con y sin filtro), así que allí se usa el filtro anterior (probabilidad media del detector ≥ 0.55). Si se aplicara por error a grabaciones con burucha, el resultado es casi el mismo. Las detecciones de más que quedan sin burucha están casi todas en dos grabaciones, posiblemente con llamadas que no se anotaron.
+**Filtro de falsos positivos.** Cuando la casilla *Las grabaciones tienen burucha* **no** está marcada, cada detección de 50 kHz pasa por un segundo filtro: una regresión logística que, con 24 medidas de la detección (probabilidades del detector, duración, frecuencia pico y su variación, ancho de banda, relación señal/ruido, detecciones vecinas, etc.), decide si es una llamada o una detección falsa. Los números de arriba ya lo incluyen. Las detecciones de más sin burucha están casi todas en dos grabaciones, posiblemente con llamadas que no se anotaron.
 
-**Contar VUS de 22 kHz** (detector liviano entrenado solo con las llamadas de 22 kHz del proyecto anterior; C3188 no tiene llamadas de 22 kHz anotadas):
+**Contar VUS de 22 kHz** (detector liviano entrenado solo con llamadas de 22 kHz):
 
 | Grabaciones de prueba | Detecta | Detecciones reales | F1 |
 |---|---|---|---|
-| Proyecto anterior, sin burucha (4 grabaciones, 46 llamadas) | 91 % | 79 % | 0.85 |
-| Proyecto anterior, con burucha (11 grabaciones, 14 llamadas) | 21 % | 38 % | 0.27 |
+| Sin burucha (4 grabaciones, 46 llamadas) | 91 % | 79 % | 0.85 |
+| Con burucha (11 grabaciones, 14 llamadas) | 21 % | 38 % | 0.27 |
 
 **No está validado en grabaciones con burucha**: allí hay muy pocas llamadas de 22 kHz anotadas para entrenar y evaluar (51 y 14), y son cortas y distintas de las de campo abierto. Si lo usa en grabaciones con burucha, revise las detecciones en Raven.
 
@@ -185,12 +183,12 @@ Los modelos están en `usvtools/dist/modelos_usv/` y se incluyen dentro del inst
 
 | Archivos | Modelo |
 |---|---|
-| `full0_det.pt`, `full0_sub.pt`, `full0_call.pt` | Clasificador: detector de sub-unidades (CNN + GRU), CNN de sub-unidades y CNN de la llamada completa (los otros 3 juegos del ensamble anterior están archivados en `rat_usv_training_data`) |
-| `detector_liviano_1.pt`, `detector_liviano_2.pt`, `detector_liviano.json` | Detector liviano de llamadas completas de 50 kHz (todo el espectrograma, 15–120 kHz) y sus umbrales, para contar VUS de 50 kHz. Es un solo modelo para grabaciones **con y sin burucha**: se entrenó con el set curado (C3188 y grabaciones del proyecto anterior en jaula con burucha y en campo abierto sin burucha), sin las llamadas de 22 kHz |
-| `contador_22khz_1.pt`, `contador_22khz_2.pt`, `contador_22khz.json` | Detector liviano de llamadas de 22 kHz (filtro 15–35 kHz) y sus umbrales, para contar VUS de 22 kHz; entrenado con las llamadas de 22 kHz del proyecto anterior |
+| `full0_det.pt`, `full0_sub.pt`, `full0_call.pt` | Clasificador: detector de sub-unidades (CNN + GRU), CNN de sub-unidades y CNN de la llamada completa |
+| `detector_liviano_1.pt`, `detector_liviano_2.pt`, `detector_liviano.json` | Detector liviano de llamadas completas de 50 kHz (todo el espectrograma, 15–120 kHz) y sus umbrales, para contar VUS de 50 kHz. Es un solo modelo para grabaciones **con y sin burucha**, entrenado en jaula con burucha y en campo abierto sin burucha |
+| `contador_22khz_1.pt`, `contador_22khz_2.pt`, `contador_22khz.json` | Detector liviano de llamadas de 22 kHz (filtro 15–35 kHz) y sus umbrales, para contar VUS de 22 kHz |
 | `usvtools/inst/python/rule_lookup.json` | Reglas de secuencia de sub-unidades → subtipo |
 
-Los datos de entrenamiento curados (grabaciones de C3188 y del proyecto anterior, con y sin burucha) y todas las versiones de los modelos se documentan en el proyecto `rat_usv_training_data`.
+El desarrollo de los modelos (grabaciones, entrenamiento y comparación de versiones) está en el sitio de investigación: [Rat vocalization models](https://marce10.github.io/rat_vocalization_alcohol/).
 
 ## Uso desde R
 

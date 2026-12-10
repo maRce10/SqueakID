@@ -33,7 +33,7 @@ the English meaning of every control.
 
 ### Which recordings can be analysed
 
-The models learned from **spectrograms** (pictures of sound, see [How the models were trained](training.qmd#from-sound-to-a-picture))
+The models learned from **spectrograms** (pictures of sound, see [The models](models.qmd#what-the-models-see))
 of recordings made at a **sampling rate of 250 kHz**: the microphone measured the air pressure 250,000 times per second.
 That is enough to capture sounds up to 125 kHz, which covers all rat ultrasonic calls.
 

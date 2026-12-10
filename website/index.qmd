@@ -33,7 +33,7 @@ The program offers five analyses:
 | Classify 50-kHz calls and count 22-kHz calls | Both of the above | slower |
 
 For each recording it writes a table you can open in [Raven](https://www.ravensoundsoftware.com/) (a free program to view
-sounds) on top of the recording, so you can check every detection by eye, plus summary tables (`.csv`, opens in Excel or R) with
+sounds) on top of the recording, so you can check every detection by eye, plus summary tables (Excel or CSV) with
 the counts per recording.
 
 **How well does it work?** On recordings that were never used to train it, the program finds about 9 of every 10 calls, and
@@ -118,5 +118,7 @@ See [How to use it](usage.qmd#from-r) for all the options.
 
 SqueakID was developed at the Centro de Investigación en Neurociencias (Neuroscience Research Center) of the Universidad de
 Costa Rica. The models were trained on recordings annotated call by call by trained observers
-([how the models were trained](training.qmd)). Source code, models and training scripts are in the
-[GitHub repository](https://github.com/maRce10/SqueakID).
+([the models](models.qmd)). The source code and the models are in the [GitHub repository](https://github.com/maRce10/SqueakID).
+
+The research behind the program (recordings, training and comparison of models) has its own site:
+[Rat vocalization models](https://marce10.github.io/rat_vocalization_alcohol/).

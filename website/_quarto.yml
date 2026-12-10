@@ -23,12 +23,14 @@ website:
         text: Home
       - href: usage.qmd
         text: How to use it
-      - href: training.qmd
-        text: Training
+      - href: models.qmd
+        text: The models
       - href: performance.qmd
         text: Performance
       - href: runtime.qmd
         text: Running time
+      - href: https://marce10.github.io/rat_vocalization_alcohol/
+        text: Research
     right:
       - icon: github
         href: https://github.com/maRce10/SqueakID

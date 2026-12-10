@@ -30,11 +30,13 @@ usvtools::usv_detect("recordings", "results", analysis = "classify50")
 |---|---|
 | `usv_app/` | Windows program (interface, installer script) and its manual in Spanish |
 | `usvtools/` | R package, Shiny app, detection engine (`inst/python/usvdetect.py`) and models (`dist/modelos_usv/`) |
-| `website/` | Quarto website: installation, manual, training, performance and running time |
+| `website/` | Quarto website: installation, manual, models, performance and running time |
 
 The Windows installer is built by GitHub Actions and published as a release. The version comes from `usv_app/setup.iss`.
-Versions up to 0.5.0 were called "Analizar VUS" and are in
-[rat_vocalization_alcohol](https://github.com/maRce10/rat_vocalization_alcohol/releases), which also has the
-[training scripts](https://github.com/maRce10/rat_vocalization_alcohol/tree/master/scripts/detection).
+Versions up to 0.5.0 were called "Analizar VUS".
+
+Website: <https://marce10.github.io/SqueakID/>. This repository only has the software and the models it uses. The research
+behind them (recordings, training and comparison of models) is in
+[rat_vocalization_alcohol](https://github.com/maRce10/rat_vocalization_alcohol) and its [site](https://marce10.github.io/rat_vocalization_alcohol/).
 
 Developed at the Centro de Investigación en Neurociencias, Universidad de Costa Rica.
