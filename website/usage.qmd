@@ -7,7 +7,7 @@ subtitle: "A visual manual: recordings, options and results"
 
 ```{mermaid}
 %%{init: {'flowchart': {'wrappingWidth': 700}}}%%
-flowchart LR
+flowchart TD
   A["<b>1. Add recordings</b><br/>files or a whole folder"] --> B{"Format check<br/>(automatic)"}
   B -- "250 kHz ✓" --> D
   B -- "other rate ⚠" --> C["<b>Homogenize</b><br/>make a 250-kHz copy"]

@@ -76,15 +76,23 @@ kable(data.frame(Recordings = paste0(sub("^w", "W", x$condition), " (", x$record
 ```
 
 ```{r}
-#| fig-width: 6.5
-#| fig-height: 6
-#| fig-cap: "22-kHz calls per test recording, counted by people and by the program."
-d <- subset(cr, call_type == "22 kHz"); m <- max(c(d$observed, d$predicted)) * 1.06
+#| fig-width: 8
+#| fig-height: 4.9
+#| fig-cap: "22-kHz calls per test recording, counted by people and by the program, in recordings without and with bedding. The two panels have different scales. Larger dots are several recordings with the same counts."
+d <- subset(cr, call_type == "22 kHz"); d$recordings <- 1
+d <- aggregate(recordings ~ observed + predicted + condition, d, sum)
+d$panel <- factor(d$condition, c("without bedding", "with bedding"), c("Without bedding", "With bedding"))
+lim <- aggregate(cbind(m = pmax(observed, predicted)) ~ panel, d, max)            # same range on both axes of each panel
+lim <- rbind(data.frame(panel = lim$panel, v = 0), data.frame(panel = lim$panel, v = lim$m * 1.06))
+whole <- function(x) { b <- pretty(x, 4); b[b %% 1 == 0] }
 ggplot(d, aes(observed, predicted, colour = condition)) +
   geom_abline(slope = 1, intercept = 0, colour = "#999999", linewidth = 0.4, linetype = 2) +
-  geom_point(size = 2.6, alpha = 0.85) + scale_colour_manual(values = COND) +
-  coord_equal(xlim = c(0, m), ylim = c(0, m)) +
-  labs(x = "22-kHz calls counted by people", y = "22-kHz calls counted by the program") + th
+  geom_blank(data = lim, aes(v, v), inherit.aes = FALSE) +
+  geom_point(aes(size = recordings), alpha = 0.85) + facet_wrap(~panel, scales = "free") +
+  scale_colour_manual(values = COND, guide = "none") + scale_x_continuous(breaks = whole) + scale_y_continuous(breaks = whole) +
+  scale_size_area(max_size = 8, breaks = 1:3, labels = c("1 recording", "2 recordings", "3 recordings"),
+                  guide = guide_legend(override.aes = list(colour = "#777777"))) +
+  labs(x = "22-kHz calls counted by people", y = "22-kHz calls counted by the program") + th + theme(aspect.ratio = 1)
 ```
 
 ::: {.callout-warning}
