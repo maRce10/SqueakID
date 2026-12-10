@@ -7,7 +7,7 @@ Formato: solo se analizan grabaciones a 250 kHz (en las de varios canales se usa
 revisa su frecuencia de muestreo; las que no estén a 250 kHz hay que homogeneizarlas (copias a 250 kHz en una subcarpeta
 convertidas_250kHz junto a los originales).
 """
-import os, sys, json, threading, queue, time, traceback, subprocess, argparse
+import os, sys, json, textwrap, threading, queue, time, traceback, subprocess, argparse
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
@@ -107,12 +107,12 @@ class App(tk.Tk):
         ttk.Button(bar, text=tr("Quitar todas"), command=self.clear).pack(side="right")
         ttk.Button(bar, text=tr("Quitar seleccionadas"), command=self.remove_sel).pack(side="right", padx=6)
         lf = ttk.Frame(f1); lf.pack(fill="both", expand=True, padx=6, pady=(0, 4))
-        self.lb = tk.Listbox(lf, selectmode="extended", height=8, activestyle="none")
+        self.lb = tk.Listbox(lf, selectmode="extended", height=6, activestyle="none")
         sb = ttk.Scrollbar(lf, command=self.lb.yview); self.lb.config(yscrollcommand=sb.set)
         self.lb.pack(side="left", fill="both", expand=True); sb.pack(side="right", fill="y")
-        self.n_lbl = ttk.Label(f1, text=tr("{n} grabaciones", n=0)); self.n_lbl.pack(anchor="w", padx=6, pady=(0, 4))
+        self.n_lbl = ttk.Label(bar, text=tr("{n} grabaciones", n=0)); self.n_lbl.pack(side="left", padx=(16, 0))
         # format of the recordings
-        ff = ttk.Frame(f1); ff.pack(fill="x", padx=6, pady=(0, 6))
+        lf.pack_forget(); ff = ttk.Frame(f1); ff.pack(side="bottom", fill="x", padx=6, pady=(0, 6)); lf.pack(fill="both", expand=True, padx=6, pady=(0, 4))
         self.fmt_lbl = tk.Label(ff, text=tr("Agregue las grabaciones: su formato se revisa al agregarlas."), anchor="w", justify="left", font=("Segoe UI", 10, "bold"))
         self.fmt_lbl.pack(fill="x")
         fr = ttk.Frame(ff); fr.pack(fill="x", pady=(2, 0))
@@ -136,15 +136,14 @@ class App(tk.Tk):
             ttk.Radiobutton(c1, text=tr(txt), value=val, variable=self.task, command=self.sync).pack(anchor="w")
         ttk.Checkbutton(c1, text=tr("Las grabaciones tienen burucha"), variable=self.bedding, command=self.sync).pack(anchor="w", pady=(6, 0))
         self.bed_lbl = ttk.Label(c1, text="", foreground="#b26a00", wraplength=420, justify="left"); self.bed_lbl.pack(anchor="w")
-        row2 = ttk.Frame(f3); row2.pack(fill="x", padx=6, pady=(2, 4))
-        c3 = ttk.Frame(row2); c3.pack(side="left", anchor="n")
+        c3 = ttk.Frame(row1); c3.pack(side="left", padx=(40, 0), anchor="n")
         ttk.Label(c3, text=tr("Resultados")).pack(anchor="w")
         ttk.Radiobutton(c3, text=tr("Solo las anotaciones (tablas de selección de Raven)"), value="ann", variable=self.what).pack(anchor="w")
-        ttk.Radiobutton(c3, text=tr("Anotaciones y resumen por grabación (VUS por minuto y, si se clasifica, por subtipo)"), value="sum", variable=self.what).pack(anchor="w")
-        c4 = ttk.Frame(row2); c4.pack(side="left", padx=30, anchor="n")
-        ttk.Label(c4, text=tr("Formato de las tablas de resultados")).pack(anchor="w")
-        self.fmt_box = ttk.Combobox(c4, textvariable=self.fmt, values=list(TABLE_FORMATS), state="readonly", width=16); self.fmt_box.pack(anchor="w", pady=(2, 0))
-        r = ttk.Frame(body); r.pack(fill="x", padx=16, pady=(0, 2))
+        ttk.Radiobutton(c3, text=textwrap.fill(tr("Anotaciones y resumen por grabación (VUS por minuto y, si se clasifica, por subtipo)"), 50), value="sum", variable=self.what).pack(anchor="w")
+        c4 = ttk.Frame(c3); c4.pack(anchor="w", pady=(8, 0))
+        ttk.Label(c4, text=tr("Formato de las tablas de resultados")).pack(side="left", padx=(0, 6))
+        self.fmt_box = ttk.Combobox(c4, textvariable=self.fmt, values=list(TABLE_FORMATS), state="readonly", width=16); self.fmt_box.pack(side="left")
+        r = ttk.Frame(c3); r.pack(anchor="w", pady=(8, 0))
         ttk.Label(r, text=tr("Analizar solo los primeros ")).pack(side="left")
         ttk.Spinbox(r, from_=0, to=600, width=5, textvariable=self.minutes).pack(side="left")
         ttk.Label(r, text=tr(" minutos (0 = toda la grabación)")).pack(side="left")
@@ -158,8 +157,19 @@ class App(tk.Tk):
         self.pb = ttk.Progressbar(pbf, mode="determinate", maximum=100, style="Big.Horizontal.TProgressbar"); self.pb.pack(side="left", fill="x", expand=True)
         self.pct = ttk.Label(pbf, text="", width=6, anchor="e", font=("Segoe UI", 11, "bold")); self.pct.pack(side="right", padx=(8, 0))
         self.status = ttk.Label(body, text=tr("Listo para analizar.")); self.status.pack(anchor="w", padx=10, pady=(2, 0))
-        self.log = tk.Text(body, height=8, state="disabled", wrap="word", font=("Consolas", 9)); self.log.pack(fill="both", expand=False, padx=10, pady=(4, 10))
-        self.sync()
+        self.log = tk.Text(body, height=6 if self.winfo_screenheight() > 900 else 3, state="disabled", wrap="word", font=("Consolas", 9)); self.log.pack(fill="both", expand=False, padx=10, pady=(4, 10))
+        # everything below the list is packed from the bottom up, so that in small screens only the list of recordings shrinks
+        rest = body.pack_slaves()[2:]; f1.pack_forget()
+        for w in reversed(rest):
+            o = w.pack_info(); o.pop("in"); w.pack_forget(); w.pack(**{**o, "side": "bottom"})
+        f1.pack(fill="both", expand=True, **pad)
+        self.sync(); self.fit()
+
+    def fit(self):
+        """window large enough for the texts in this language and with the fonts of this computer, within the screen"""
+        self.update_idletasks()
+        w = min(max(900, self.winfo_reqwidth()), self.winfo_screenwidth() - 20); h = min(max(800, self.winfo_reqheight()), self.winfo_screenheight() - 90)
+        self.geometry(f"{w}x{h}"); self.minsize(min(self.winfo_reqwidth(), w), min(660, h))
 
     def sync(self):
         self.bed_lbl.config(text=(tr("⚠ Precaución: el contador de VUS de 22 kHz tiene un desempeño pobre en grabaciones con burucha (solo se validó sin burucha).") if self.bedding.get() and "22" in self.task.get() else ""))

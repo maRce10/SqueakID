@@ -1,8 +1,10 @@
 # SqueakID
 
-Programa de escritorio para Windows que **detecta y clasifica vocalizaciones ultrasónicas (VUS) de 50 kHz de ratas** en grabaciones de audio, y también **cuenta las VUS de 22 kHz**. Fue desarrollado en el proyecto C3188 del Centro de Investigación en Neurociencias de la Universidad de Costa Rica.
+Programa de escritorio para Windows, Mac y Ubuntu que **detecta y clasifica vocalizaciones ultrasónicas (VUS) de 50 kHz de ratas** en grabaciones de audio, y también **cuenta las VUS de 22 kHz**. Fue desarrollado en el proyecto C3188 del Centro de Investigación en Neurociencias de la Universidad de Costa Rica.
 
 ![interfaz](captura_interfaz.png)
+
+El programa está en **español, inglés y portugués**. El idioma se escoge arriba a la derecha y el programa lo recuerda; la primera vez usa el idioma de la computadora.
 
 ## Contenido
 
@@ -17,7 +19,16 @@ Programa de escritorio para Windows que **detecta y clasifica vocalizaciones ult
 
 ## Instalación
 
-Requisitos: Windows 10 u 11 de 64 bits, unos 2 GB de espacio libre y 8 GB de RAM o más (las grabaciones largas se cargan completas en memoria). No hace falta tener Python ni R, y el programa funciona sin internet una vez instalado.
+| Computadora | Instalador |
+|---|---|
+| Windows 10 u 11 (64 bits) | [SqueakID_instalador.exe](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_instalador.exe) |
+| Mac con chip Apple (M1 o posterior) | [SqueakID_mac_apple_silicon.dmg](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_mac_apple_silicon.dmg) |
+| Mac con procesador Intel | [SqueakID_mac_intel.dmg](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_mac_intel.dmg) |
+| Ubuntu 22.04 o posterior | [SqueakID_ubuntu_amd64.deb](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_ubuntu_amd64.deb) |
+
+Los pasos 1 a 3 son para Windows; más abajo están los de [Mac](#mac) y [Ubuntu](#ubuntu).
+
+Requisitos: unos 2 GB de espacio libre y 8 GB de RAM o más (las grabaciones largas se cargan completas en memoria). No hace falta tener Python ni R, y el programa funciona sin internet una vez instalado.
 
 ### 1. Descargar el instalador
 
@@ -41,15 +52,27 @@ Busque **SqueakID** en el menú Inicio o use el acceso directo del escritorio. L
 
 El programa usa la tarjeta gráfica solo si la versión de PyTorch incluida la reconoce; si no, usa el procesador, lo que es más lento pero da los mismos resultados.
 
+### Mac
+
+1. Abra el archivo `.dmg` y arrastre **SqueakID** a la carpeta **Aplicaciones**. (Para saber qué Mac tiene: menú Apple → **Acerca de esta Mac**.)
+2. Abra SqueakID desde Aplicaciones. La primera vez macOS avisa que no puede verificar el programa: presione **Listo** (no lo mueva a la papelera).
+3. En *Configuración del Sistema → Privacidad y seguridad*, baje hasta el mensaje sobre SqueakID y presione **Abrir de todos modos**. Solo hace falta una vez.
+
+Si macOS dice que SqueakID "está dañado", abra la **Terminal**, pegue `xattr -dr com.apple.quarantine /Applications/SqueakID.app` y vuelva a abrirlo.
+
+### Ubuntu
+
+En una terminal, en la carpeta de la descarga: `sudo apt install ./SqueakID_ubuntu_amd64.deb`. Después abra **SqueakID** desde el menú de aplicaciones o con el comando `squeakid`.
+
 ### Actualizar o desinstalar
 
 - **Actualizar:** descargue el instalador nuevo desde el mismo enlace y ejecútelo encima; reemplaza la versión anterior y no hace falta desinstalar antes.
-- **Desinstalar:** Configuración → Aplicaciones → **SqueakID** → Desinstalar. Los resultados que guardó en otras carpetas no se borran.
+- **Desinstalar:** en Windows, Configuración → Aplicaciones → **SqueakID** → Desinstalar; en Mac, arrastre SqueakID a la papelera; en Ubuntu, `sudo apt remove squeakid`. Los resultados que guardó en otras carpetas no se borran.
 
 ### Si algo falla
 
 - **El antivirus borra o bloquea el `.exe`:** es un falso positivo frecuente con programas empaquetados con PyInstaller. Restaure el archivo desde la cuarentena del antivirus o pida al encargado de informática que lo permita.
-- **El enlace de descarga da error 404:** todavía no se ha publicado ninguna versión, o se está compilando una nueva (tarda unos 15 minutos). Como alternativa, en [Actions → build-windows-installer](https://github.com/maRce10/SqueakID/actions/workflows/build_windows.yml) (con sesión iniciada en GitHub) abra la ejecución más reciente con ✓ verde y descargue el artefacto **SqueakID_instalador** (un `.zip` con el `.exe`, disponible 30 días).
+- **El enlace de descarga da error 404:** se está publicando una versión nueva. Intente más tarde o abra la página de [versiones](https://github.com/maRce10/SqueakID/releases).
 - **El programa se cierra o se queda sin memoria con grabaciones largas:** cierre otros programas o use una computadora con más RAM.
 - **Alternativa sin instalador:** el paquete de R `usvtools` hace lo mismo desde R (ver [Uso desde R](#uso-desde-r)).
 
@@ -144,6 +167,8 @@ Las tablas de resultados se guardan en Excel (`.xlsx`) o, si se escoge en *Forma
 | `ajustes_de_formato.xlsx` | Grabaciones analizadas a partir de su copia a 250 kHz (con la ruta de la copia) y grabaciones de varios canales (se analizó el canal 1), si las hay |
 | `errors.xlsx` | Grabaciones que no se pudieron analizar y por qué (si las hay) |
 
+Los nombres de las columnas y los de `resumen_50_y_22kHz`, `ajustes_de_formato` y `ADVERTENCIA_22kHz` salen en el idioma del programa. Use el mismo idioma para las tablas que después vaya a unir. `conversion.csv` siempre tiene los nombres de columnas en español.
+
 **Todos los resultados se refieren a la grabación original**, también cuando se analizó su copia homogeneizada a 250 kHz: los nombres de las tablas, la columna `archivo` y la columna `ruta` son los del original, y los tiempos son los mismos (remuestrear no cambia los tiempos), así que las tablas de Raven se pueden abrir sobre el original o sobre la copia. `ajustes_de_formato.xlsx` indica qué grabaciones se analizaron a partir de su copia y dónde está. Si dos grabaciones de carpetas distintas tienen el mismo nombre, la segunda lleva `_2` en sus resultados (la columna `ruta` dice cuál es cuál).
 
 Las cuentas son de **llamadas completas**: las sub-unidades a menos de 5 ms entre sí forman una sola llamada.
@@ -201,16 +226,18 @@ usvtools::usv_detect("carpeta/con/grabaciones", "carpeta/resultados")   # clasif
 usvtools::usv_detect("carpeta/con/grabaciones", "carpeta/resultados", analysis = "count50_22", bedding = FALSE)
 # analysis: "count50", "count22", "count50_22", "classify50" o "classify50_count22"; bedding = TRUE avisa del desempeño pobre de 22 kHz
 usvtools::usv_app()                                     # interfaz en el navegador (mismo flujo que el programa)
+usvtools::usv_language("en")                            # mensajes y tablas en inglés ("es" por defecto, "en" o "pt")
 ```
 
 ## Cómo se genera el instalador
 
-- **Automático (GitHub Actions):** el flujo `.github/workflows/build_windows.yml` corre en una máquina Windows de GitHub cada vez que cambian `usv_app/`, el motor (`usvtools/inst/python/`) o los modelos en la rama `master`. También se puede lanzar a mano desde la pestaña Actions ("Run workflow"). El flujo:
-  1. instala Python 3.11 y PyTorch para CPU (el programa no usa torchvision: la ResNet-18 está escrita en el motor);
-  2. copia los modelos a `usv_app/modelos`;
-  3. empaqueta el programa con PyInstaller (`usv_gui.spec`) y lo prueba: `SqueakID.exe --selftest informe.txt` carga todos los modelos y analiza una grabación sintética con los dos análisis; si falla, no se publica el instalador;
-  4. arma el instalador con Inno Setup (`setup.iss`);
-  5. publica `SqueakID_instalador.exe` como artefacto (30 días) y, en la rama `master`, en el Release `v<versión>` (la versión sale de `AppVersion` en `setup.iss`; si se recompila la misma versión, se reemplaza el `.exe` de ese Release). Para sacar una versión nueva, cambie `AppVersion` en `setup.iss` y `VERSION` en `usv_gui.py`.
-- **Manual (en una computadora con Windows):** ejecute `build_windows.bat` en esta carpeta. Necesita Python 3.11 y, para el instalador, Inno Setup 6. Antes copie la carpeta `usvtools/dist/modelos_usv` como `usv_app/modelos`.
+El flujo `.github/workflows/build.yml` corre en GitHub Actions (Windows, macOS con chip Apple, macOS con Intel y Ubuntu) cuando cambian `usv_app/`, el motor (`usvtools/inst/python/`) o los modelos en la rama `master`. Para cada sistema:
 
-Archivos de esta carpeta: `usv_gui.py` (interfaz, tkinter), `usv_gui.spec` (PyInstaller), `setup.iss` (Inno Setup), `build_windows.bat` (compilación manual). El motor de análisis es `usvtools/inst/python/usvdetect.py`.
+1. comprueba que no falte ninguna traducción (`tests/check_translations.py`) y que la versión sea la misma en `usv_gui.py`, `setup.iss` y `usvtools/DESCRIPTION`;
+2. empaqueta el programa con PyInstaller (`usv_gui.spec`), con Python 3.11 y PyTorch para procesador;
+3. lo prueba: `SqueakID --selftest informe.txt` abre la ventana en los tres idiomas, carga todos los modelos y analiza una grabación sintética;
+4. arma el instalador (Inno Setup, `.dmg` o `.deb`) y prueba el programa instalado. En Windows prueba también la actualización desde "Analizar VUS" 0.5.0.
+
+Si los cuatro pasan, los publica en el Release `v<versión>`. Para probar cambios sin publicar, súbalos a la rama `build-test`. Para sacar una versión nueva, cambie la versión en los tres archivos del paso 1.
+
+Archivos de esta carpeta: `usv_gui.py` (interfaz, tkinter), `usv_gui.spec` (PyInstaller), `setup.iss` (Inno Setup), `build_deb.sh` (paquete de Ubuntu), `icon.png`. El motor de análisis es `usvtools/inst/python/usvdetect.py` y los textos traducidos están en `usvtools/inst/python/translations.json`.

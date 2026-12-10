@@ -10,6 +10,7 @@ INSTALACIÓN (una sola vez por computadora, con internet)
 
 USO
  1. Doble clic en "SqueakID". Se abre una ventana negra (no la cierre) y el programa en el navegador.
+    El idioma (español, inglés o portugués) se escoge arriba a la derecha.
  2. Escoja las grabaciones (archivos o una carpeta completa; wav, flac o aiff a 250 kHz). El programa revisa en ese
     momento la frecuencia de muestreo. Si alguna no está a 250 kHz, avisa: presione "Homogeneizar ahora" (o el botón
     "Homogeneizar (convertir a 250 kHz)"). Siga cuando el mensaje esté en verde (ver FORMATO).

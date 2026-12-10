@@ -60,7 +60,7 @@ it works, the program shows the estimated time left.
 - **The analysis.** Counting 50- or 22-kHz calls takes a fraction of the time of classifying. If you only need the number of calls
   per minute, count instead of classifying.
 - **Combined analyses** (for example, classify 50 kHz and count 22 kHz) take the sum of their parts.
-- **A graphics card.** The Windows program uses the processor. The R package can use an NVIDIA graphics card
+- **A graphics card.** The program uses the processor. The R package can use an NVIDIA graphics card
   (`usv_install(gpu = TRUE)`), which makes classification several times faster.
 - **Number of calls.** Classification time grows with the number of calls, because each call is examined individually.
   Counting time depends almost only on the length of the recording.

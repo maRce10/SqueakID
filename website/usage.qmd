@@ -17,20 +17,19 @@ flowchart LR
   F --> G["<b>Results</b><br/>Raven tables + summary tables"]
 ```
 
-The program window has three numbered sections that follow these steps. The interface is in Spanish; the tables below give
-the English meaning of every control.
+The program window has three numbered sections that follow these steps. Choose the language
+(**English, Spanish or Portuguese**) at the top right. The program remembers it; the first time, it uses the language of the computer.
 
 ![The program window.](figures/interface.png){width=85%}
 
 ## 1. Add the recordings
 
-| Control (Spanish) | Meaning |
+| Control | What it does |
 |---|---|
-| **1. Grabaciones (wav, flac o aiff; a 250 kHz)** | Section 1: recordings |
-| Agregar archivos... | Add files |
-| Agregar carpeta... · *incluir subcarpetas* | Add a folder · include sub-folders |
-| Quitar seleccionadas · Quitar todas | Remove selected · remove all |
-| Homogeneizar (convertir a 250 kHz) | Homogenize (convert to 250 kHz) |
+| **Add files...** | adds one or more recordings |
+| **Add folder...** | adds every recording in a folder; tick *include sub-folders* to look inside its sub-folders too |
+| **Remove selected** · **Remove all** | takes recordings off the list (the files are not deleted) |
+| **Homogenize (convert to 250 kHz)** | makes 250-kHz copies of the recordings that need it (below) |
 
 ### Which recordings can be analysed
 
@@ -65,11 +64,11 @@ flowchart TD
 1. **When you add recordings**, the program reads the sampling rate of each one and marks it in the list: **✓** ready,
    **⚠** needs homogenization, **✗** cannot be analysed. A message under the list (green or red) summarizes the state.
 2. If there are recordings with ⚠, the program asks whether to homogenize them now. You can also do it later with the
-   **Homogeneizar** button.
+   **Homogenize** button.
 3. **Homogenizing** saves a 250-kHz copy (first channel, 16-bit FLAC) of each ⚠ recording in a sub-folder called
    `convertidas_250kHz` inside the recording's folder. **The originals are never modified**, and recordings already at 250 kHz
    are not copied. Each sub-folder has a `conversion.csv` file listing the original file, its sampling rate and channels.
-4. The **Analizar** (analyse) button does not start while any recording has ⚠ or ✗.
+4. The **Analyse** button does not start while any recording has ⚠ or ✗.
 
 The list always shows the **original** recordings. When you analyse, the program automatically uses the 250-kHz copy of each
 original that needed one, after checking that the copy was made from that same file (and after its last change). If you add the
@@ -86,26 +85,23 @@ the same subtype). Record at 250 kHz when possible, and do not compare counts fr
 
 ## 2. Choose where to save the results
 
-| Control (Spanish) | Meaning |
-|---|---|
-| **2. Carpeta donde guardar los resultados** · Escoger... | Section 2: folder for the results · choose... |
+Press **Choose...** and pick a folder. Use a different folder for each analysis: results with the same name are replaced.
 
 ## 3. Choose the analysis
 
-| Control (Spanish) | Meaning |
+| Option | Meaning |
 |---|---|
-| **Análisis** | Analysis |
-| Contar VUS de 50 kHz (rápido) | Count 50-kHz calls (fast) |
-| Contar VUS de 22 kHz (rápido) | Count 22-kHz calls (fast) |
-| Contar VUS de 50 y de 22 kHz (rápido) | Count 50- and 22-kHz calls (fast) |
-| Clasificar VUS de 50 kHz en subtipos | Classify 50-kHz calls into subtypes |
-| Clasificar VUS de 50 kHz en subtipos y contar VUS de 22 kHz | Classify 50-kHz calls and count 22-kHz calls |
-| **Las grabaciones tienen burucha** | The recordings have bedding |
-| **Resultados**: Solo las anotaciones / Anotaciones y resumen por grabación | Results: only the annotation tables / annotations and a summary per recording |
-| **Formato de las tablas de resultados**: Excel (.xlsx) / CSV (.csv) | Format of the results tables: Excel (default) or CSV |
-| Analizar solo los primeros ... minutos (0 = toda la grabación) | Analyse only the first ... minutes (0 = whole recording) |
+| **Count 50-kHz USVs (fast)** | number of 50-kHz calls |
+| **Count 22-kHz USVs (fast)** | number of 22-kHz calls |
+| **Count 50- and 22-kHz USVs (fast)** | both counts |
+| **Classify 50-kHz USVs into subtypes** | each 50-kHz call with its subtype |
+| **Classify 50-kHz USVs into subtypes and count 22-kHz USVs** | both of the above |
+| **The recordings have bedding** | tick it if there was bedding on the cage floor (below) |
+| **Results** | only the annotation tables, or also a summary per recording |
+| **Format of the results tables** | Excel (default) or CSV |
+| **Analyse only the first ... minutes** | 0 analyses the whole recording |
 
-*VUS* is the Spanish abbreviation of *ultrasonic vocalizations* (USV in English).
+*USVs* are ultrasonic vocalizations.
 
 ### Which analysis should I choose?
 
@@ -126,20 +122,20 @@ flowchart TD
 
 ### The bedding box
 
-Tick **Las grabaciones tienen burucha** if the rats were recorded on **bedding** (wood shavings or similar on the cage floor).
+Tick **The recordings have bedding** if the rats were recorded on **bedding** (wood shavings or similar on the cage floor).
 Bedding makes rustling noise that overlaps with some calls, and the program adapts to it:
 
 - **50-kHz calls**: the models work with and without bedding. Without bedding, the 50-kHz counter adds a second
   **false-positive filter** that removes doubtful detections (see [Performance](performance.qmd#counting-50-khz-calls)).
 - **22-kHz calls**: the 22-kHz counter works well **without** bedding but poorly **with** bedding (there were too few annotated
   22-kHz calls on bedding to train it). If you tick the box and the analysis includes 22-kHz calls, the program shows a
-  caution, asks whether to continue, and saves the caution in `ADVERTENCIA_22kHz.txt`. Check those detections in Raven.
+  caution, asks whether to continue, and saves the caution in `WARNING_22kHz.txt`. Check those detections in Raven.
 
 ## 4. Analyse
 
-Press **Analizar**. The progress bar also advances inside each recording and shows the percentage and the estimated time left.
-**Cancelar** (cancel) stops after the recording in progress; recordings already analysed are kept. At the end, **Abrir la
-carpeta de resultados** opens the results folder.
+Press **Analyse**. The progress bar also advances inside each recording and shows the percentage and the estimated time left.
+**Cancel** stops after the recording in progress; recordings already analysed are kept. At the end, **Open the
+results folder** shows the files.
 
 ## Results
 
@@ -155,13 +151,14 @@ Results tables are saved as **Excel** files (`.xlsx`, the default) or, if you ch
 | `all_calls.xlsx` · `all_calls_22kHz.xlsx` | Every call of every recording |
 | `call_counts.xlsx` · `call_counts_22kHz.xlsx` | Calls, minutes analysed and calls per minute per recording (counting, with summary) |
 | `subtype_counts.xlsx` · `subtype_proportions.xlsx` | Calls of each subtype, total, minutes and calls per minute; and the proportion of each subtype, per recording (classifying, with summary) |
-| `resumen_50_y_22kHz.xlsx` | When both call types are analysed: 50- and 22-kHz calls, minutes and calls per minute of each, per recording |
-| `ajustes_de_formato.xlsx` | Recordings analysed from their 250-kHz copy, and multichannel recordings (first channel analysed) |
+| `summary_50_and_22kHz.xlsx` | When both call types are analysed: 50- and 22-kHz calls, minutes and calls per minute of each, per recording |
+| `format_adjustments.xlsx` | Recordings analysed from their 250-kHz copy, and multichannel recordings (first channel analysed) |
 | `errors.xlsx` | Recordings that could not be analysed and why |
-| `ADVERTENCIA_22kHz.txt` | Only when 22-kHz calls were counted in recordings marked as having bedding |
+| `WARNING_22kHz.txt` | Only when 22-kHz calls were counted in recordings marked as having bedding |
 
-Column names in the summary tables are in Spanish: `archivo` = file, `VUS` = calls, `minutos` = minutes, `VUS_por_minuto` =
-calls per minute, `ruta` = path, `total` = all subtypes together.
+The column names of the summary tables (`file`, `USVs`, `minutes`, `USVs_per_minute`, `path`...) and the names of the last files of
+the list are in the language of the program: use the same language for tables you want to join later. `total` is all subtypes
+together. The `conversion.csv` files always have Spanish column names.
 
 Counts are of **whole calls**: pieces less than 5 ms apart are one call. The 50-kHz subtypes are `flat`, `trill`, `complex`
 and the composite subtypes `complex-flat`, `complex-trills`, `step-flat`, `step-flat trills` and `step-trills trills`.
@@ -176,7 +173,7 @@ program's boxes for the same seconds):
 
 ## Tips
 
-- To compare sessions of different length, use **calls per minute**, or set *Analizar solo los primeros ... minutos* to the
+- To compare sessions of different length, use **calls per minute**, or set *Analyse only the first ... minutes* to the
   same number for all of them.
 - Keep the original recordings and the `convertidas_250kHz` folders together; the program uses them to find the copies.
 - If the rat's microphone is not on the first channel, split that channel first (for example in Audacity or Raven).
@@ -190,11 +187,12 @@ analyse recordings that are not at 250 kHz until they are homogenized, and it us
 
 ```r
 library(usvtools)
+usv_language("en")                              # messages and tables: "es" (Spanish, default), "en" or "pt"
 usv_check_format("folder/with/recordings")      # sampling rate of each recording and whether it needs homogenizing
 usv_homogenize("folder/with/recordings")        # 250-kHz copies in convertidas_250kHz sub-folders
 usv_detect("folder/with/recordings", "folder/for/results")                          # classify 50-kHz calls
 usv_detect("folder/with/recordings", "folder/for/results", analysis = "count50_22", bedding = FALSE)
-usv_app()                                       # the interface in the web browser
+usv_app(language = "en")                        # the interface in the web browser
 ```
 
 | Argument of `usv_detect()` | Values |
