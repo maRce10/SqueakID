@@ -1,0 +1,9 @@
+subtype,detected_and_correct
+complex,0.6752
+complex-flat,0.4839
+complex-trills,0.3231
+flat,0.7952
+step-flat,0.6806
+step-flat trills,0.5221
+step-trills trills,0.7308
+trill,0.8352

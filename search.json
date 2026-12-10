@@ -1,0 +1,219 @@
+[
+  {
+    "objectID": "runtime.html",
+    "href": "runtime.html",
+    "title": "Running time",
+    "section": "",
+    "text": "How long an analysis takes grows with the length of the recordings. Counting is fast on any computer; classifying is slower because it runs larger models and examines every call."
+  },
+  {
+    "objectID": "runtime.html#measured-times",
+    "href": "runtime.html#measured-times",
+    "title": "Running time",
+    "section": "Measured times",
+    "text": "Measured times\nWe timed every analysis on the same 5-minute piece of a 250-kHz recording, in three set-ups: the processor using only 4 threads (similar to an ordinary office or lab computer), the processor using all its threads, and a graphics card (only available from R). Times are shown as minutes of computing per hour of recording.\n\n\n\n\n\nMinutes of computing needed per hour of recording.\n\n\n\n\n\n\n\nTime to analyse one 15-minute recording (without the start-up time).\n\n\n\n\n\n\n\n\nAnalysis\nProcessor, 4 threads\nProcessor, all 32 threads\nGraphics card\n\n\n\n\nCount 50-kHz calls\n50 s\n45 s\n4 s\n\n\nCount 22-kHz calls\n49 s\n44 s\n4 s\n\n\nClassify 50-kHz calls\n2.6 min\n2.3 min\n9 s\n\n\n\n\n\nOpening the program the first time can take up to a minute while it loads; after that, loading the models takes less than a second per run.\nComputer used: 13th Gen Intel(R) Core(TM) i9-13900K processor (32 threads) and NVIDIA RTX A5000 graphics card. Using more processor threads helps little, because part of the work (reading the audio and making the spectrogram) uses one thread. A typical laptop is slower than this computer: expect up to about twice the times shown. While it works, the program shows the estimated time left."
+  },
+  {
+    "objectID": "runtime.html#what-makes-it-faster-or-slower",
+    "href": "runtime.html#what-makes-it-faster-or-slower",
+    "title": "Running time",
+    "section": "What makes it faster or slower",
+    "text": "What makes it faster or slower\n\nThe analysis. Counting 50- or 22-kHz calls takes a fraction of the time of classifying. If you only need the number of calls per minute, count instead of classifying.\nCombined analyses (for example, classify 50 kHz and count 22 kHz) take the sum of their parts.\nA graphics card. The Windows program uses the processor. The R package can use an NVIDIA graphics card (usv_install(gpu = TRUE)), which makes classification several times faster.\nNumber of calls. Classification time grows with the number of calls, because each call is examined individually. Counting time depends almost only on the length of the recording.\nFormat conversion. Homogenizing a recording to 250 kHz takes a few seconds per minute of audio and is done only once.\nMemory. Each recording is loaded completely into memory: one hour of a single-channel recording at 250 kHz needs about 4 GB of RAM while it is analysed (more for multichannel files). For very long recordings, analyse only the first minutes or split them."
+  },
+  {
+    "objectID": "performance.html",
+    "href": "performance.html",
+    "title": "Performance",
+    "section": "",
+    "text": "Every number on this page comes from test recordings: recordings that were set aside and never used to train the models. In each of them, trained people had marked every call. We ran the program exactly as a user would and compared its output with the people’s annotations.\nA detection counts as correct when it overlaps a call marked by a person by at least half of their combined duration, and each annotated call can be matched by only one detection. From these matches:\n\n\n\n\n\n\n\n\nMeasure\nQuestion it answers\nExample\n\n\n\n\nRecall\nOf the calls that are really there, what share does the program find?\n93 % = it misses 7 of every 100 calls\n\n\nPrecision\nOf the program’s detections, what share are real calls?\n90 % = 10 of every 100 detections are not calls\n\n\nF1\nOne score combining recall and precision (0 to 1; 1 = perfect)\n0.92\n\n\nCount agreement\nDo the program’s counts per recording match the people’s? Measured with the concordance correlation coefficient (CCC): 1 means all recordings lie exactly on the diagonal of the plots below\n0.99\n\n\nSubtype accuracy\nOf the calls found, what share get the same subtype the person gave?\n83 %\n\n\n\nFor many studies the count per recording is what matters. Missed calls and false detections partly cancel out, so counts can agree very well even when recall and precision are not perfect."
+  },
+  {
+    "objectID": "performance.html#how-performance-was-measured",
+    "href": "performance.html#how-performance-was-measured",
+    "title": "Performance",
+    "section": "",
+    "text": "Every number on this page comes from test recordings: recordings that were set aside and never used to train the models. In each of them, trained people had marked every call. We ran the program exactly as a user would and compared its output with the people’s annotations.\nA detection counts as correct when it overlaps a call marked by a person by at least half of their combined duration, and each annotated call can be matched by only one detection. From these matches:\n\n\n\n\n\n\n\n\nMeasure\nQuestion it answers\nExample\n\n\n\n\nRecall\nOf the calls that are really there, what share does the program find?\n93 % = it misses 7 of every 100 calls\n\n\nPrecision\nOf the program’s detections, what share are real calls?\n90 % = 10 of every 100 detections are not calls\n\n\nF1\nOne score combining recall and precision (0 to 1; 1 = perfect)\n0.92\n\n\nCount agreement\nDo the program’s counts per recording match the people’s? Measured with the concordance correlation coefficient (CCC): 1 means all recordings lie exactly on the diagonal of the plots below\n0.99\n\n\nSubtype accuracy\nOf the calls found, what share get the same subtype the person gave?\n83 %\n\n\n\nFor many studies the count per recording is what matters. Missed calls and false detections partly cancel out, so counts can agree very well even when recall and precision are not perfect."
+  },
+  {
+    "objectID": "performance.html#counting-50-khz-calls",
+    "href": "performance.html#counting-50-khz-calls",
+    "title": "Performance",
+    "section": "Counting 50-kHz calls",
+    "text": "Counting 50-kHz calls\n\n\n\n\n\n\n\n\n\n\n\n\n\nRecordings\nCalls annotated\nRecall\nPrecision\nF1\nCount agreement (CCC)\n\n\n\n\nWith bedding (29)\n3,916\n93 %\n90 %\n0.92\n1.00\n\n\nWithout bedding (4)\n1,166\n89 %\n76 %\n0.82\n0.96\n\n\n\n\n\nEach dot is one test recording; dots on the dashed line are perfect counts.\n\n\n\n\n\n50-kHz calls per test recording, counted by people and by the program.\n\n\n\n\nWithout bedding, the counter also applies a false-positive filter, which removes doubtful detections; the numbers above include it. The extra detections without bedding come almost entirely from two recordings, which may contain calls that were not annotated. With only four test recordings in this environment, these numbers are less precise than those with bedding."
+  },
+  {
+    "objectID": "performance.html#counting-22-khz-calls",
+    "href": "performance.html#counting-22-khz-calls",
+    "title": "Performance",
+    "section": "Counting 22-kHz calls",
+    "text": "Counting 22-kHz calls\n\n\n\n\n\nRecordings\nCalls annotated\nRecall\nPrecision\nF1\n\n\n\n\nWithout bedding (4)\n46\n91 %\n79 %\n0.85\n\n\nWith bedding (11)\n14\n21 %\n38 %\n0.27\n\n\n\n\n\n\n\n\n\n\n22-kHz calls per test recording, counted by people and by the program.\n\n\n\n\n\n\n\n\n\n\n22-kHz calls on bedding\n\n\n\nWithout bedding the 22-kHz counter works well. With bedding it is not reliable: the test recordings with bedding contain only 14 annotated 22-kHz calls, and the counter found 3 of them. There were also very few examples to train it (65). This is why the program shows a caution when 22-kHz calls are counted in recordings marked as having bedding. If you need them, check every detection in Raven."
+  },
+  {
+    "objectID": "performance.html#classifying-50-khz-calls-into-subtypes",
+    "href": "performance.html#classifying-50-khz-calls-into-subtypes",
+    "title": "Performance",
+    "section": "Classifying 50-kHz calls into subtypes",
+    "text": "Classifying 50-kHz calls into subtypes\nThe classifier was tested on the 18 test recordings with subtype annotations, all made with bedding.\n\n\n\n\n\nRecall\nPrecision\nSubtype accuracy\nCohen’s kappa\n\n\n\n\n93 %\n89 %\n83 %\n0.75\n\n\n\n\n\nCohen’s kappa measures subtype agreement after discounting the agreement expected by chance (0 = chance, 1 = perfect; above 0.6 is usually considered substantial).\n\nNumber of calls per recording\nThe classifier also finds about as many calls per recording as the people did (count agreement CCC = 0.999).\n\n\n\n\n\n50-kHz calls per test recording, counted by people and found by the classifier.\n\n\n\n\n\n\nProportion of each subtype per recording\nMany studies compare the proportion of each subtype between groups of animals. Each panel is one subtype; each dot is one test recording: the share of its calls that people gave that subtype (horizontal) and the share the program gave it (vertical). Recordings with fewer than 20 calls are left out, because with so few calls a single call changes the shares a lot (for example, 1 call of 1 is 100 %).\n\n\n\n\n\nShare of each subtype in each test recording, according to people and to the program.\n\n\n\n\n\n\n\n\n\nShare of each subtype in all test recordings together.\n\n\n\n\nThe share of each subtype in all test recordings together is very close between the program and the people. Per recording, the common subtypes (trill, flat) agree closely; rare subtypes, which make up a few percent of the calls, scatter more because a handful of calls changes their share a lot.\n\n\nWhich subtypes are hardest\n\n\n\n\n\nShare of the calls of each subtype (annotated by people) that the program found and labelled with the same subtype.\n\n\n\n\nThe common subtypes (trill, flat, step-trills trills, complex) are recognized well. The composite subtypes complex-flat and complex-trills are the hardest: they are rare and look like neighbouring subtypes. Results for rare composite subtypes should be interpreted with caution."
+  },
+  {
+    "objectID": "performance.html#summary",
+    "href": "performance.html#summary",
+    "title": "Performance",
+    "section": "Summary",
+    "text": "Summary\n\n\n\n\n\n\n\n\n\n\n\n\n\nAnalysis\nEnvironment\nRecall\nPrecision\nCount agreement\nUse\n\n\n\n\nCount 50 kHz\nwith bedding\n93 %\n90 %\n1.00\n✓\n\n\nCount 50 kHz\nwithout bedding\n89 %\n76 %\n0.96\n✓ (fewer test data)\n\n\nCount 22 kHz\nwithout bedding\n91 %\n79 %\n0.97\n✓\n\n\nCount 22 kHz\nwith bedding\n21 %\n38 %\n—\n⚠ check in Raven\n\n\nClassify 50 kHz\nwith bedding\n93 %\n89 %\n1.00\n✓ subtype accuracy 83 %\n\n\n\n\n\nThe classifier was only tested on recordings with bedding, the only ones with subtype annotations.\nHow these models were developed, and the versions they were compared with, is documented on the research site."
+  },
+  {
+    "objectID": "models.html",
+    "href": "models.html",
+    "title": "The models",
+    "section": "",
+    "text": "SqueakID uses models that learned from examples: people marked every call in many recordings, and the models learned from them what a call looks like. The models are included in the installer, so nothing is sent over the internet.\nflowchart TD\n  S[\"Recording\"] --&gt; C50[\"&lt;b&gt;50-kHz counter&lt;/b&gt;\"]\n  S --&gt; C22[\"&lt;b&gt;22-kHz counter&lt;/b&gt;\"]\n  S --&gt; CL[\"&lt;b&gt;50-kHz classifier&lt;/b&gt;\"]\n  C50 --&gt; FP{\"Bedding?\"}\n  FP -- \"no\" --&gt; V[\"&lt;b&gt;False-positive filter&lt;/b&gt;\"] --&gt; O1[\"Number of 50-kHz calls\"]\n  FP -- \"yes\" --&gt; O1\n  C22 --&gt; O2[\"Number of 22-kHz calls\"]\n  CL --&gt; O3[\"50-kHz calls with their subtype\"]\nHow well each one works is on the Performance page."
+  },
+  {
+    "objectID": "models.html#what-the-models-see",
+    "href": "models.html#what-the-models-see",
+    "title": "The models",
+    "section": "What the models see",
+    "text": "What the models see\nThe models do not listen to the sound: they look at a spectrogram, a picture of the sound where the horizontal axis is time, the vertical axis is pitch (frequency) and darker means louder. They use the band from 15 to 120 kHz, which contains all rat calls. The background noise is subtracted first, so quiet and noisy recordings look alike.\n\n\n\nTwo and a half seconds of a recording as a spectrogram. Each dark trace is a 50-kHz call."
+  },
+  {
+    "objectID": "models.html#khz-counter",
+    "href": "models.html#khz-counter",
+    "title": "The models",
+    "section": "50-kHz counter",
+    "text": "50-kHz counter\nA small, fast network that reads the spectrogram from left to right and marks where each call starts and ends. It looks for whole calls and does not give subtypes."
+  },
+  {
+    "objectID": "models.html#false-positive-filter",
+    "href": "models.html#false-positive-filter",
+    "title": "The models",
+    "section": "False-positive filter",
+    "text": "False-positive filter\nIn recordings without bedding, each detection gets a second check. The filter combines 24 measurements of the detection (such as its duration, pitch, loudness against the background and the confidence of the counter) into the probability that it is a real call, and removes the ones with a low probability."
+  },
+  {
+    "objectID": "models.html#khz-counter-1",
+    "href": "models.html#khz-counter-1",
+    "title": "The models",
+    "section": "22-kHz counter",
+    "text": "22-kHz counter\nIt works like the 50-kHz counter, but only looks at the band from 15 to 35 kHz, so 50-kHz calls cannot confuse it.\n\n\n\n22-kHz calls last up to a few seconds and sit between 20 and 30 kHz, far below the short 50-kHz calls."
+  },
+  {
+    "objectID": "models.html#classifier",
+    "href": "models.html#classifier",
+    "title": "The models",
+    "section": "Classifier",
+    "text": "Classifier\nIt looks at the calls in more detail, so it takes longer:\n\n\n\n\n\nflowchart LR\n  S[\"Spectrogram\"] --&gt; D[\"Find the &lt;b&gt;pieces&lt;/b&gt;&lt;br/&gt;of each call\"]\n  D --&gt; P[\"Name each piece&lt;br/&gt;(flat, trill, complex)\"]\n  D --&gt; W[\"Look at the&lt;br/&gt;&lt;b&gt;whole call&lt;/b&gt;\"]\n  P --&gt; O[\"Subtype&lt;br/&gt;of the call\"]\n  W --&gt; O\n\n\n\n\n\n\nThe subtypes are flat, trill, complex and the composite subtypes complex-flat, complex-trills, step-flat, step-flat trills and step-trills trills."
+  },
+  {
+    "objectID": "models.html#what-they-learned-from",
+    "href": "models.html#what-they-learned-from",
+    "title": "The models",
+    "section": "What they learned from",
+    "text": "What they learned from\n\n\n\nAnnotated recordings used to train and test the models (250 kHz).\n\n\n\n\n\n\n\n\n\nEnvironment\nRecordings\nHours\n50-kHz calls annotated\n22-kHz calls annotated\n\n\n\n\nHome cage with bedding\n121\n22.6\n16,948\n65\n\n\nOpen field without bedding\n12\n6.4\n10,966\n308\n\n\n\n\n\nPart of these recordings was kept aside to test the models. The models work best on recordings similar to these. If yours are very different (another microphone, arena or source of noise), check some of the detections in Raven before analysing all of them.\nHow the recordings were annotated, how the models were trained and how they were chosen is documented on the research site, Rat vocalization models."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "SqueakID",
+    "section": "",
+    "text": "SqueakID is a free Windows program that listens to audio recordings of rats and finds their ultrasonic vocalizations: short calls too high-pitched for humans to hear. It counts them, tells you how many there are per minute, and sorts the most common type of call into subtypes. You do not need to know programming, and the program works offline once it is installed."
+  },
+  {
+    "objectID": "index.html#what-it-does",
+    "href": "index.html#what-it-does",
+    "title": "SqueakID",
+    "section": "What it does",
+    "text": "What it does\nRats produce two main families of ultrasonic calls:\n\n50-kHz calls: short (a few hundredths of a second), high-pitched calls, between 30 and 115 kHz. Rats make them in positive or rewarding situations, such as play, social contact or anticipating a reward. Their shape varies a lot, so they are divided into subtypes (for example flat, trill, complex).\n22-kHz calls: longer, lower calls (about 20 to 30 kHz) linked to aversive or alarming situations.\n\nThe program offers five analyses:\n\n\n\n\n\n\n\n\nAnalysis\nWhat you get\nSpeed\n\n\n\n\nCount 50-kHz calls\nNumber of 50-kHz calls and calls per minute in each recording\nfast\n\n\nCount 22-kHz calls\nNumber of 22-kHz calls and calls per minute\nfast\n\n\nCount 50- and 22-kHz calls\nBoth counts\nfast\n\n\nClassify 50-kHz calls into subtypes\nEach 50-kHz call with its subtype; counts and proportions of each subtype\nslower\n\n\nClassify 50-kHz calls and count 22-kHz calls\nBoth of the above\nslower\n\n\n\nFor each recording it writes a table you can open in Raven (a free program to view sounds) on top of the recording, so you can check every detection by eye, plus summary tables (Excel or CSV) with the counts per recording.\nHow well does it work? On recordings that were never used to train it, the program finds about 9 of every 10 calls, and about 9 of every 10 of its detections are real calls. The number of calls it counts per recording almost exactly matches the number counted by trained people (see Performance)."
+  },
+  {
+    "objectID": "index.html#download",
+    "href": "index.html#download",
+    "title": "SqueakID",
+    "section": "Download",
+    "text": "Download\n⬇ Download the installer for Windows (about 320 MB)\nThis link always downloads the latest version. Older versions and release notes are on the releases page. You do not need a GitHub account.\nRequirements: Windows 10 or 11 (64-bit), about 2 GB of free disk space and at least 8 GB of RAM (long recordings are loaded completely into memory). Python and R are not needed, and neither is a graphics card: the program runs on the processor."
+  },
+  {
+    "objectID": "index.html#installation",
+    "href": "index.html#installation",
+    "title": "SqueakID",
+    "section": "Installation",
+    "text": "Installation\n\n\n\n\n\n\nWhy does Windows warn me?\n\n\n\nThe installer is not digitally signed (signing certificates are expensive for a free academic tool), so your browser and Windows will show warnings the first time. The steps below show how to get past them. The program does not need administrator rights.\n\n\n1 Keep the download. Your browser may say the file “is not commonly downloaded” or “could be dangerous”.\n\nEdge: hover over the download → ⋯ → Keep → Show more → Keep anyway.\nChrome: Download anyway (or Keep).\n\n2 Run the installer. Double-click SqueakID_instalador.exe. If a blue window says “Windows protected your PC” (in Spanish: “Windows protegió su PC”), click More info (Más información) and then Run anyway (Ejecutar de todas formas).\n3 Install only for you. If it asks who to install it for, choose Install for me only (Instalar solo para mí). This does not need an administrator password.\n4 Finish. Accept the suggested folder, tick Create a desktop shortcut if you want one, press Install (one or two minutes) and then Finish with Open SqueakID ticked.\n5 Open it. Find SqueakID in the Start menu or on the desktop. The first time it can take up to a minute to open while it loads the models. To try it, analyse a short recording with Count 50-kHz calls (see How to use it).\n\nUpdate or uninstall\n\nUpdate: download the new installer from the same link and run it. It replaces the old version; there is no need to uninstall first. Versions before 0.6.0 were called “Analizar VUS”; the new installer replaces them.\nUninstall: Windows Settings → Apps → SqueakID → Uninstall. Results saved in other folders are not deleted.\n\n\n\nIf something goes wrong\n\n\n\n\n\n\n\nProblem\nWhat to do\n\n\n\n\nThe antivirus deletes or blocks the installer\nA common false alarm with packaged Python programs. Restore the file from the antivirus quarantine or ask your IT staff to allow it.\n\n\nThe download link gives “404”\nA new version is being built (it takes about 15 minutes). Try again later.\n\n\nThe program closes or runs out of memory with long recordings\nClose other programs, analyse only the first minutes, or use a computer with more RAM."
+  },
+  {
+    "objectID": "index.html#for-r-users",
+    "href": "index.html#for-r-users",
+    "title": "SqueakID",
+    "section": "For R users",
+    "text": "For R users\nThe same analysis engine is available as the R package usvtools, which also includes a version of the interface that runs in the web browser. It works on Windows, macOS and Linux.\n# 1. install the package (once)\ninstall.packages(\"remotes\")\nremotes::install_github(\"maRce10/SqueakID\", subdir = \"usvtools\")\n\n# 2. install Python and PyTorch in a private environment, and the models (once per computer, about 1.2 GB)\nusvtools::usv_install()          # use usv_install(gpu = TRUE) for an NVIDIA graphics card\nusvtools::usv_install_models()   # downloads the models from the latest release\nusvtools::usv_check()            # checks that everything is in place\n\n# 3. analyse\nusvtools::usv_detect(\"folder/with/recordings\", \"folder/for/results\", analysis = \"count50_22\", bedding = FALSE)\nusvtools::usv_app()              # the interface, in the web browser\nSee How to use it for all the options."
+  },
+  {
+    "objectID": "index.html#about",
+    "href": "index.html#about",
+    "title": "SqueakID",
+    "section": "About",
+    "text": "About\nSqueakID was developed at the Centro de Investigación en Neurociencias (Neuroscience Research Center) of the Universidad de Costa Rica. The models were trained on recordings annotated call by call by trained observers (the models). The source code and the models are in the GitHub repository.\nThe research behind the program (recordings, training and comparison of models) has its own site: Rat vocalization models."
+  },
+  {
+    "objectID": "usage.html",
+    "href": "usage.html",
+    "title": "How to use it",
+    "section": "",
+    "text": "flowchart LR\n  A[\"&lt;b&gt;1. Add recordings&lt;/b&gt;&lt;br/&gt;files or a whole folder\"] --&gt; B{\"Format check&lt;br/&gt;(automatic)\"}\n  B -- \"250 kHz ✓\" --&gt; D\n  B -- \"other rate ⚠\" --&gt; C[\"&lt;b&gt;Homogenize&lt;/b&gt;&lt;br/&gt;make a 250-kHz copy\"]\n  C --&gt; D[\"&lt;b&gt;2. Choose a results folder&lt;/b&gt;\"]\n  D --&gt; E[\"&lt;b&gt;3. Choose the analysis&lt;/b&gt;&lt;br/&gt;count / classify&lt;br/&gt;bedding yes / no\"]\n  E --&gt; F[\"&lt;b&gt;Analyse&lt;/b&gt;\"]\n  F --&gt; G[\"&lt;b&gt;Results&lt;/b&gt;&lt;br/&gt;Raven tables + summary tables\"]\n\n\n\n\n\n\nThe program window has three numbered sections that follow these steps. The interface is in Spanish; the tables below give the English meaning of every control.\n\n\n\nThe program window."
+  },
+  {
+    "objectID": "usage.html#the-workflow-in-one-picture",
+    "href": "usage.html#the-workflow-in-one-picture",
+    "title": "How to use it",
+    "section": "",
+    "text": "flowchart LR\n  A[\"&lt;b&gt;1. Add recordings&lt;/b&gt;&lt;br/&gt;files or a whole folder\"] --&gt; B{\"Format check&lt;br/&gt;(automatic)\"}\n  B -- \"250 kHz ✓\" --&gt; D\n  B -- \"other rate ⚠\" --&gt; C[\"&lt;b&gt;Homogenize&lt;/b&gt;&lt;br/&gt;make a 250-kHz copy\"]\n  C --&gt; D[\"&lt;b&gt;2. Choose a results folder&lt;/b&gt;\"]\n  D --&gt; E[\"&lt;b&gt;3. Choose the analysis&lt;/b&gt;&lt;br/&gt;count / classify&lt;br/&gt;bedding yes / no\"]\n  E --&gt; F[\"&lt;b&gt;Analyse&lt;/b&gt;\"]\n  F --&gt; G[\"&lt;b&gt;Results&lt;/b&gt;&lt;br/&gt;Raven tables + summary tables\"]\n\n\n\n\n\n\nThe program window has three numbered sections that follow these steps. The interface is in Spanish; the tables below give the English meaning of every control.\n\n\n\nThe program window."
+  },
+  {
+    "objectID": "usage.html#add-the-recordings",
+    "href": "usage.html#add-the-recordings",
+    "title": "How to use it",
+    "section": "1. Add the recordings",
+    "text": "1. Add the recordings\n\n\n\n\n\n\n\nControl (Spanish)\nMeaning\n\n\n\n\n1. Grabaciones (wav, flac o aiff; a 250 kHz)\nSection 1: recordings\n\n\nAgregar archivos…\nAdd files\n\n\nAgregar carpeta… · incluir subcarpetas\nAdd a folder · include sub-folders\n\n\nQuitar seleccionadas · Quitar todas\nRemove selected · remove all\n\n\nHomogeneizar (convertir a 250 kHz)\nHomogenize (convert to 250 kHz)\n\n\n\n\nWhich recordings can be analysed\nThe models learned from spectrograms (pictures of sound, see The models) of recordings made at a sampling rate of 250 kHz: the microphone measured the air pressure 250,000 times per second. That is enough to capture sounds up to 125 kHz, which covers all rat ultrasonic calls.\n\n\n\n\n\n\n\n\nRequirement\n\n\n\n\nFile type\nWAV, FLAC or AIFF (.wav, .flac, .aif, .aiff, also .w64, .rf64), upper or lower case\n\n\nSampling rate\n250 kHz. Recordings at other rates (150 kHz or more) are accepted, but they must be homogenized first (below)\n\n\nChannels\nAny number. In multichannel recordings the first channel is analysed\n\n\nBit depth\nAny (16 or 24 bits, integer or floating point)\n\n\nLength\nAny. You can also analyse only the first minutes of each recording\n\n\n\n\n\nFormat check and homogenization\nThe program only analyses recordings at 250 kHz, the rate of every recording the models were trained with. This prevents anyone from analysing recordings in another format by mistake.\n\n\n\n\n\nflowchart TD\n  A[\"Recording added to the list\"] --&gt; B{\"Sampling rate?\"}\n  B -- \"250 kHz\" --&gt; OK[\"✓ ready\"]\n  B -- \"150–249 kHz or above 250 kHz\" --&gt; W[\"⚠ needs homogenization\"]\n  B -- \"below 150 kHz, or damaged file\" --&gt; X[\"✗ cannot be analysed&lt;br/&gt;(the program offers to remove it)\"]\n  W --&gt; H[\"Homogenize: 250-kHz copy of the first channel&lt;br/&gt;saved as FLAC in a sub-folder &lt;code&gt;convertidas_250kHz&lt;/code&gt;&lt;br/&gt;next to the original\"]\n  H --&gt; OK2[\"✓ ready (the copy is analysed,&lt;br/&gt;results refer to the original)\"]\n\n\n\n\n\n\n\nWhen you add recordings, the program reads the sampling rate of each one and marks it in the list: ✓ ready, ⚠ needs homogenization, ✗ cannot be analysed. A message under the list (green or red) summarizes the state.\nIf there are recordings with ⚠, the program asks whether to homogenize them now. You can also do it later with the Homogeneizar button.\nHomogenizing saves a 250-kHz copy (first channel, 16-bit FLAC) of each ⚠ recording in a sub-folder called convertidas_250kHz inside the recording’s folder. The originals are never modified, and recordings already at 250 kHz are not copied. Each sub-folder has a conversion.csv file listing the original file, its sampling rate and channels.\nThe Analizar (analyse) button does not start while any recording has ⚠ or ✗.\n\nThe list always shows the original recordings. When you analyse, the program automatically uses the 250-kHz copy of each original that needed one, after checking that the copy was made from that same file (and after its last change). If you add the same folder again later, it finds the copies already made and does not convert them again. Copies are never counted twice.\n\n\n\n\n\n\nConverting cannot add what was not recorded\n\n\n\nA recording made at a sampling rate f only contains sounds up to f/2. From 230 kHz upwards nothing the models use is lost. Between 150 and 230 kHz the highest part of the calls is missing (for example, everything above 96 kHz in a recording made at 192 kHz), so some high-pitched calls can be missed or misclassified. In a test, a 3-minute recording converted to 192 kHz and back gave 14 % fewer calls with the 50-kHz counter, while the classifier found almost the same calls (93 % with the same subtype). Record at 250 kHz when possible, and do not compare counts from recordings made at different sampling rates."
+  },
+  {
+    "objectID": "usage.html#choose-where-to-save-the-results",
+    "href": "usage.html#choose-where-to-save-the-results",
+    "title": "How to use it",
+    "section": "2. Choose where to save the results",
+    "text": "2. Choose where to save the results\n\n\n\n\n\n\n\nControl (Spanish)\nMeaning\n\n\n\n\n2. Carpeta donde guardar los resultados · Escoger…\nSection 2: folder for the results · choose…"
+  },
+  {
+    "objectID": "usage.html#choose-the-analysis",
+    "href": "usage.html#choose-the-analysis",
+    "title": "How to use it",
+    "section": "3. Choose the analysis",
+    "text": "3. Choose the analysis\n\n\n\n\n\n\n\nControl (Spanish)\nMeaning\n\n\n\n\nAnálisis\nAnalysis\n\n\nContar VUS de 50 kHz (rápido)\nCount 50-kHz calls (fast)\n\n\nContar VUS de 22 kHz (rápido)\nCount 22-kHz calls (fast)\n\n\nContar VUS de 50 y de 22 kHz (rápido)\nCount 50- and 22-kHz calls (fast)\n\n\nClasificar VUS de 50 kHz en subtipos\nClassify 50-kHz calls into subtypes\n\n\nClasificar VUS de 50 kHz en subtipos y contar VUS de 22 kHz\nClassify 50-kHz calls and count 22-kHz calls\n\n\nLas grabaciones tienen burucha\nThe recordings have bedding\n\n\nResultados: Solo las anotaciones / Anotaciones y resumen por grabación\nResults: only the annotation tables / annotations and a summary per recording\n\n\nFormato de las tablas de resultados: Excel (.xlsx) / CSV (.csv)\nFormat of the results tables: Excel (default) or CSV\n\n\nAnalizar solo los primeros … minutos (0 = toda la grabación)\nAnalyse only the first … minutes (0 = whole recording)\n\n\n\nVUS is the Spanish abbreviation of ultrasonic vocalizations (USV in English).\n\nWhich analysis should I choose?\n\n\n\n\n\nflowchart TD\n  Q1{\"Do you need the&lt;br/&gt;subtype of each 50-kHz call?\"} -- yes --&gt; Q2{\"Do you also need&lt;br/&gt;22-kHz calls?\"}\n  Q1 -- no --&gt; Q3{\"Which calls?\"}\n  Q2 -- yes --&gt; C2[\"Classify 50 kHz&lt;br/&gt;+ count 22 kHz\"]\n  Q2 -- no --&gt; C1[\"Classify 50 kHz\"]\n  Q3 -- \"50 kHz\" --&gt; K1[\"Count 50 kHz\"]\n  Q3 -- \"22 kHz\" --&gt; K2[\"Count 22 kHz\"]\n  Q3 -- \"both\" --&gt; K3[\"Count 50 and 22 kHz\"]\n\n\n\n\n\n\n\nCounting uses small, fast models: about one minute per 15-minute recording on an ordinary computer.\nClassifying first finds every piece of each call and then decides the subtype. It is slower (see Running time).\n\n\n\nThe bedding box\nTick Las grabaciones tienen burucha if the rats were recorded on bedding (wood shavings or similar on the cage floor). Bedding makes rustling noise that overlaps with some calls, and the program adapts to it:\n\n50-kHz calls: the models work with and without bedding. Without bedding, the 50-kHz counter adds a second false-positive filter that removes doubtful detections (see Performance).\n22-kHz calls: the 22-kHz counter works well without bedding but poorly with bedding (there were too few annotated 22-kHz calls on bedding to train it). If you tick the box and the analysis includes 22-kHz calls, the program shows a caution, asks whether to continue, and saves the caution in ADVERTENCIA_22kHz.txt. Check those detections in Raven."
+  },
+  {
+    "objectID": "usage.html#analyse",
+    "href": "usage.html#analyse",
+    "title": "How to use it",
+    "section": "4. Analyse",
+    "text": "4. Analyse\nPress Analizar. The progress bar also advances inside each recording and shows the percentage and the estimated time left. Cancelar (cancel) stops after the recording in progress; recordings already analysed are kept. At the end, Abrir la carpeta de resultados opens the results folder."
+  },
+  {
+    "objectID": "usage.html#results",
+    "href": "usage.html#results",
+    "title": "How to use it",
+    "section": "Results",
+    "text": "Results\nAll results refer to the original recording, also when its 250-kHz copy was analysed: names and times are the same (converting does not change times), so the Raven tables can be opened on either the original or the copy.\nResults tables are saved as Excel files (.xlsx, the default) or, if you choose it in the format menu, as CSV files (.csv) with the same names. The Raven selection tables are always text files.\n\n\n\n\n\n\n\nFile\nContent\n\n\n\n\n&lt;recording&gt;.Table.1.selections.txt\nRaven selection table: one row (box) per 50-kHz call, with start, end and, when classified, subtype, sequence of pieces and confidence. Empty (headers only) if there were no calls\n\n\n&lt;recording&gt;.22kHz.Table.1.selections.txt\nThe same for 22-kHz calls\n\n\nall_calls.xlsx · all_calls_22kHz.xlsx\nEvery call of every recording\n\n\ncall_counts.xlsx · call_counts_22kHz.xlsx\nCalls, minutes analysed and calls per minute per recording (counting, with summary)\n\n\nsubtype_counts.xlsx · subtype_proportions.xlsx\nCalls of each subtype, total, minutes and calls per minute; and the proportion of each subtype, per recording (classifying, with summary)\n\n\nresumen_50_y_22kHz.xlsx\nWhen both call types are analysed: 50- and 22-kHz calls, minutes and calls per minute of each, per recording\n\n\najustes_de_formato.xlsx\nRecordings analysed from their 250-kHz copy, and multichannel recordings (first channel analysed)\n\n\nerrors.xlsx\nRecordings that could not be analysed and why\n\n\nADVERTENCIA_22kHz.txt\nOnly when 22-kHz calls were counted in recordings marked as having bedding\n\n\n\nColumn names in the summary tables are in Spanish: archivo = file, VUS = calls, minutos = minutes, VUS_por_minuto = calls per minute, ruta = path, total = all subtypes together.\nCounts are of whole calls: pieces less than 5 ms apart are one call. The 50-kHz subtypes are flat, trill, complex and the composite subtypes complex-flat, complex-trills, step-flat, step-flat trills and step-trills trills.\n\nChecking the detections in Raven\nOpen a recording in Raven and then File → Open Selection Table with its .Table.1.selections.txt. Each call appears as a box on the spectrogram, with its subtype in the table. This is what it looks like (top: boxes drawn by a person; bottom: the program’s boxes for the same seconds):\n\n\n\nA few seconds of a test recording: manual annotations (top) and the program’s output (bottom)."
+  },
+  {
+    "objectID": "usage.html#tips",
+    "href": "usage.html#tips",
+    "title": "How to use it",
+    "section": "Tips",
+    "text": "Tips\n\nTo compare sessions of different length, use calls per minute, or set Analizar solo los primeros … minutos to the same number for all of them.\nKeep the original recordings and the convertidas_250kHz folders together; the program uses them to find the copies.\nIf the rat’s microphone is not on the first channel, split that channel first (for example in Audacity or Raven).\nFor recordings made below 230 kHz, prefer Classify 50 kHz and take the total of subtype_counts.xlsx, which is less affected by the missing high frequencies than the counter."
+  },
+  {
+    "objectID": "usage.html#from-r",
+    "href": "usage.html#from-r",
+    "title": "How to use it",
+    "section": "From R",
+    "text": "From R\nThe R package usvtools runs the same engine (installation on the home page). It also refuses to analyse recordings that are not at 250 kHz until they are homogenized, and it uses the copies automatically.\nlibrary(usvtools)\nusv_check_format(\"folder/with/recordings\")      # sampling rate of each recording and whether it needs homogenizing\nusv_homogenize(\"folder/with/recordings\")        # 250-kHz copies in convertidas_250kHz sub-folders\nusv_detect(\"folder/with/recordings\", \"folder/for/results\")                          # classify 50-kHz calls\nusv_detect(\"folder/with/recordings\", \"folder/for/results\", analysis = \"count50_22\", bedding = FALSE)\nusv_app()                                       # the interface in the web browser\n\n\n\n\n\n\n\nArgument of usv_detect()\nValues\n\n\n\n\nanalysis\n\"count50\", \"count22\", \"count50_22\", \"classify50\" (default), \"classify50_count22\"\n\n\nbedding\nTRUE / FALSE: same as the bedding box\n\n\nsummary\nalso write the summary tables (default TRUE)\n\n\ntable_format\n\"xlsx\" (Excel, default) or \"csv\"\n\n\nrecursive\ninclude sub-folders\n\n\nmax_minutes\nanalyse only the first minutes"
+  }
+]

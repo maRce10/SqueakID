@@ -1,0 +1,2 @@
+setting,recall,precision,subtype_accuracy,balanced_accuracy,kappa,detected_and_correct
+SqueakID classifier,0.9296,0.8916,0.8335,0.6731,0.7524,0.7748
