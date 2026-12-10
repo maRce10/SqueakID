@@ -177,7 +177,8 @@ ul.task-list li input[type="checkbox"] {
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-<pre class="mermaid mermaid-js">flowchart TD
+<pre class="mermaid mermaid-js">%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
+flowchart TD
   S["Recording"] --&gt; C50["&lt;b&gt;50-kHz counter&lt;/b&gt;"]
   S --&gt; C22["&lt;b&gt;22-kHz counter&lt;/b&gt;"]
   S --&gt; CL["&lt;b&gt;50-kHz classifier&lt;/b&gt;"]
@@ -185,7 +186,7 @@ ul.task-list li input[type="checkbox"] {
   FP -- "no" --&gt; V["&lt;b&gt;False-positive filter&lt;/b&gt;"] --&gt; O1["Number of 50-kHz calls"]
   FP -- "yes" --&gt; O1
   C22 --&gt; O2["Number of 22-kHz calls"]
-  CL --&gt; O3["50-kHz calls with their subtype"]
+  CL --&gt; O3["50-kHz calls&lt;br/&gt;with their subtype"]
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -271,7 +272,8 @@ ul.task-list li input[type="checkbox"] {
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-<pre class="mermaid mermaid-js">flowchart LR
+<pre class="mermaid mermaid-js">%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
+flowchart LR
   S["Spectrogram"] --&gt; D["Find the &lt;b&gt;pieces&lt;/b&gt;&lt;br/&gt;of each call"]
   D --&gt; P["Name each piece&lt;br/&gt;(flat, trill, complex)"]
   D --&gt; W["Look at the&lt;br/&gt;&lt;b&gt;whole call&lt;/b&gt;"]

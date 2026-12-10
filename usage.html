@@ -226,7 +226,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-<pre class="mermaid mermaid-js">flowchart LR
+<pre class="mermaid mermaid-js">%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
+flowchart LR
   A["&lt;b&gt;1. Add recordings&lt;/b&gt;&lt;br/&gt;files or a whole folder"] --&gt; B{"Format check&lt;br/&gt;(automatic)"}
   B -- "250 kHz ✓" --&gt; D
   B -- "other rate ⚠" --&gt; C["&lt;b&gt;Homogenize&lt;/b&gt;&lt;br/&gt;make a 250-kHz copy"]
@@ -330,11 +331,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-<pre class="mermaid mermaid-js">flowchart TD
+<pre class="mermaid mermaid-js">%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
+flowchart TD
   A["Recording added to the list"] --&gt; B{"Sampling rate?"}
   B -- "250 kHz" --&gt; OK["✓ ready"]
-  B -- "150–249 kHz or above 250 kHz" --&gt; W["⚠ needs homogenization"]
-  B -- "below 150 kHz, or damaged file" --&gt; X["✗ cannot be analysed&lt;br/&gt;(the program offers to remove it)"]
+  B -- "150–249 kHz&lt;br/&gt;or above 250 kHz" --&gt; W["⚠ needs homogenization"]
+  B -- "below 150 kHz,&lt;br/&gt;or damaged file" --&gt; X["✗ cannot be analysed&lt;br/&gt;(the program offers to remove it)"]
   W --&gt; H["Homogenize: 250-kHz copy of the first channel&lt;br/&gt;saved as FLAC in a sub-folder &lt;code&gt;convertidas_250kHz&lt;/code&gt;&lt;br/&gt;next to the original"]
   H --&gt; OK2["✓ ready (the copy is analysed,&lt;br/&gt;results refer to the original)"]
 </pre>
@@ -450,7 +452,8 @@ Converting cannot add what was not recorded
 <div>
 <p></p><figure class="figure"><p></p>
 <div>
-<pre class="mermaid mermaid-js">flowchart TD
+<pre class="mermaid mermaid-js">%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
+flowchart TD
   Q1{"Do you need the&lt;br/&gt;subtype of each 50-kHz call?"} -- yes --&gt; Q2{"Do you also need&lt;br/&gt;22-kHz calls?"}
   Q1 -- no --&gt; Q3{"Which calls?"}
   Q2 -- yes --&gt; C2["Classify 50 kHz&lt;br/&gt;+ count 22 kHz"]
