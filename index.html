@@ -144,10 +144,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="nav-link" href="./runtime.html"> 
 <span class="menu-text">Running time</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="https://marce10.github.io/rat_vocalization_alcohol/"> 
-<span class="menu-text">Research</span></a>
-  </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -175,7 +171,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#download" id="toc-download" class="nav-link" data-scroll-target="#download">Download</a></li>
   <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a>
   <ul class="collapse">
-  <li><a href="#update-or-uninstall" id="toc-update-or-uninstall" class="nav-link" data-scroll-target="#update-or-uninstall">Update or uninstall</a></li>
   <li><a href="#if-something-goes-wrong" id="toc-if-something-goes-wrong" class="nav-link" data-scroll-target="#if-something-goes-wrong">If something goes wrong</a></li>
   </ul></li>
   <li><a href="#for-r-users" id="toc-for-r-users" class="nav-link" data-scroll-target="#for-r-users">For R users</a></li>
@@ -207,12 +202,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <div class="hero">
-<p><strong>SqueakID</strong> is a free Windows program that listens to audio recordings of rats and finds their <strong>ultrasonic vocalizations</strong>: short calls too high-pitched for humans to hear. It counts them, tells you how many there are per minute, and sorts the most common type of call into subtypes. You do not need to know programming, and the program works offline once it is installed.</p>
+<p><strong>SqueakID</strong> is a free program for Windows, Mac and Ubuntu that listens to audio recordings of rats and finds their <strong>ultrasonic vocalizations</strong>: short calls too high-pitched for humans to hear. It counts them, tells you how many there are per minute, and sorts the most common type of call into subtypes. You do not need to know programming, and the program works offline once it is installed.</p>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/interface.png" class="img-fluid figure-img" style="width:85.0%"></p>
-<figcaption>The program window (the interface is in Spanish; the <a href="./usage.html">user manual</a> translates every option).</figcaption>
+<figcaption>The program window. The interface is available in English, Spanish and Portuguese.</figcaption>
 </figure>
 </div>
 <section id="what-it-does" class="level2">
@@ -269,9 +264,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="download" class="level2">
 <h2 class="anchored" data-anchor-id="download">Download</h2>
-<p><a class="download-btn" href="https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_instalador.exe">⬇ Download the installer for Windows (about 195 MB)</a></p>
-<p>This link always downloads the latest version. Older versions and release notes are on the <a href="https://github.com/maRce10/SqueakID/releases">releases page</a>. You do not need a GitHub account.</p>
-<p><strong>Requirements:</strong> Windows 10 or 11 (64-bit), about 2 GB of free disk space and at least 8 GB of RAM (long recordings are loaded completely into memory). Python and R are <strong>not</strong> needed, and neither is a graphics card: the program runs on the processor.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Your computer</th>
+<th>Installer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Windows</strong> 10 or 11 (64-bit)</td>
+<td><a href="https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_instalador.exe">⬇ SqueakID_instalador.exe</a></td>
+</tr>
+<tr class="even">
+<td><strong>Mac</strong> with an Apple chip (M1 or later)</td>
+<td><a href="https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_mac_apple_silicon.dmg">⬇ SqueakID_mac_apple_silicon.dmg</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Mac</strong> with an Intel processor</td>
+<td><a href="https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_mac_intel.dmg">⬇ SqueakID_mac_intel.dmg</a></td>
+</tr>
+<tr class="even">
+<td><strong>Ubuntu</strong> 22.04 or later (64-bit)</td>
+<td><a href="https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_ubuntu_amd64.deb">⬇ SqueakID_ubuntu_amd64.deb</a></td>
+</tr>
+</tbody>
+</table>
+<p>These links always download the latest version. Older versions and release notes are on the <a href="https://github.com/maRce10/SqueakID/releases">releases page</a>. You do not need a GitHub account. To know which Mac you have, open the Apple menu → <strong>About This Mac</strong>: it says <em>Chip: Apple M…</em> or <em>Processor: Intel</em>.</p>
+<p><strong>Requirements:</strong> about 2 GB of free disk space and at least 8 GB of RAM (long recordings are loaded completely into memory). Python and R are <strong>not</strong> needed, and neither is a graphics card: the program runs on the processor. There is no version for phones or tablets.</p>
 </section>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
@@ -281,36 +301,49 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Why does Windows warn me?
+Why does my computer warn me?
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The installer is not digitally signed (signing certificates are expensive for a free academic tool), so your browser and Windows will show warnings the first time. The steps below show how to get past them. The program does not need administrator rights.</p>
+<p>The installers are not digitally signed (signing certificates are expensive for a free academic tool), so your browser, Windows or macOS will show warnings the first time. The steps below show how to get past them.</p>
 </div>
 </div>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true">Windows</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false">Mac</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false">Ubuntu</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <p><span class="step-number">1</span> <strong>Keep the download.</strong> Your browser may say the file “is not commonly downloaded” or “could be dangerous”.</p>
 <ul>
 <li><em>Edge</em>: hover over the download → <strong>⋯</strong> → <strong>Keep</strong> → <strong>Show more</strong> → <strong>Keep anyway</strong>.</li>
 <li><em>Chrome</em>: <strong>Download anyway</strong> (or <strong>Keep</strong>).</li>
 </ul>
-<p><span class="step-number">2</span> <strong>Run the installer.</strong> Double-click <code>SqueakID_instalador.exe</code>. If a blue window says <strong>“Windows protected your PC”</strong> (in Spanish: <em>“Windows protegió su PC”</em>), click <strong>More info</strong> (<em>Más información</em>) and then <strong>Run anyway</strong> (<em>Ejecutar de todas formas</em>).</p>
-<p><span class="step-number">3</span> <strong>Install only for you.</strong> If it asks who to install it for, choose <strong>Install for me only</strong> (<em>Instalar solo para mí</em>). This does not need an administrator password.</p>
-<p><span class="step-number">4</span> <strong>Finish.</strong> Accept the suggested folder, tick <strong>Create a desktop shortcut</strong> if you want one, press <strong>Install</strong> (one or two minutes) and then <strong>Finish</strong> with <em>Open SqueakID</em> ticked.</p>
-<p><span class="step-number">5</span> <strong>Open it.</strong> Find <strong>SqueakID</strong> in the Start menu or on the desktop. The first time it can take up to a minute to open while it loads the models. To try it, analyse a short recording with <strong>Count 50-kHz calls</strong> (see <a href="./usage.html">How to use it</a>).</p>
-<section id="update-or-uninstall" class="level3">
-<h3 class="anchored" data-anchor-id="update-or-uninstall">Update or uninstall</h3>
-<ul>
-<li><strong>Update:</strong> download the new installer from the same link and run it. It replaces the old version; there is no need to uninstall first. Versions before 0.6.0 were called “Analizar VUS”; the new installer replaces them.</li>
-<li><strong>Uninstall:</strong> Windows <em>Settings → Apps → SqueakID → Uninstall</em>. Results saved in other folders are not deleted.</li>
-</ul>
-</section>
+<p><span class="step-number">2</span> <strong>Run the installer.</strong> Double-click <code>SqueakID_instalador.exe</code>. If a blue window says <strong>“Windows protected your PC”</strong>, click <strong>More info</strong> and then <strong>Run anyway</strong>.</p>
+<p><span class="step-number">3</span> <strong>Install only for you.</strong> If it asks who to install it for, choose <strong>Install for me only</strong>. This does not need an administrator password.</p>
+<p><span class="step-number">4</span> <strong>Finish.</strong> Accept the suggested folder, tick <strong>Create a desktop shortcut</strong> if you want one, press <strong>Install</strong> (one or two minutes) and then <strong>Finish</strong>.</p>
+<p><span class="step-number">5</span> <strong>Open it</strong> from the Start menu or the desktop.</p>
+<p><strong>Uninstall:</strong> <em>Settings → Apps → SqueakID → Uninstall</em>.</p>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<p><span class="step-number">1</span> <strong>Open the download</strong> (the <code>.dmg</code> file) and drag <strong>SqueakID</strong> onto the <strong>Applications</strong> folder.</p>
+<p><span class="step-number">2</span> <strong>Open SqueakID</strong> from Applications. The first time, macOS says that it cannot check the program. Press <strong>Done</strong> (not <em>Move to Trash</em>).</p>
+<p><span class="step-number">3</span> Go to <em>System Settings → Privacy &amp; Security</em>, scroll down to the message about SqueakID and press <strong>Open Anyway</strong>. macOS asks for your password and opens the program. This is needed only once.</p>
+<p>If macOS says instead that SqueakID “is damaged”, open the <strong>Terminal</strong> program, paste this line, press Enter and open SqueakID again:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">xattr</span> <span class="at">-dr</span> com.apple.quarantine /Applications/SqueakID.app</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Uninstall:</strong> drag SqueakID from Applications to the Trash.</p>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<p><span class="step-number">1</span> <strong>Install the package.</strong> Open a terminal in the folder of the download and run:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ./SqueakID_ubuntu_amd64.deb</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><span class="step-number">2</span> <strong>Open SqueakID</strong> from the applications menu, or with the command <code>squeakid</code>.</p>
+<p><strong>Uninstall:</strong> <code>sudo apt remove squeakid</code>.</p>
+</div>
+</div>
+</div>
+<p>The first time, the program can take up to a minute to open. To try it, analyse a short recording with <strong>Count 50-kHz USVs</strong> (see <a href="./usage.html">How to use it</a>).</p>
+<p><strong>To update</strong>, download the new installer and install it in the same way; it replaces the old version. Results saved in other folders are never deleted. On Windows, versions before 0.6.0 were called “Analizar VUS”; the new installer replaces them.</p>
 <section id="if-something-goes-wrong" class="level3">
 <h3 class="anchored" data-anchor-id="if-something-goes-wrong">If something goes wrong</h3>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Problem</th>
@@ -319,12 +352,12 @@ Why does Windows warn me?
 </thead>
 <tbody>
 <tr class="odd">
-<td>The antivirus deletes or blocks the installer</td>
+<td>The antivirus deletes or blocks the installer (Windows)</td>
 <td>A common false alarm with packaged Python programs. Restore the file from the antivirus quarantine or ask your IT staff to allow it.</td>
 </tr>
 <tr class="even">
-<td>The download link gives “404”</td>
-<td>A new version is being built (it takes about 15 minutes). Try again later.</td>
+<td>A download link gives “404”</td>
+<td>Try again in some minutes, or open the <a href="https://github.com/maRce10/SqueakID/releases">releases page</a>.</td>
 </tr>
 <tr class="odd">
 <td>The program closes or runs out of memory with long recordings</td>
@@ -337,18 +370,18 @@ Why does Windows warn me?
 <section id="for-r-users" class="level2">
 <h2 class="anchored" data-anchor-id="for-r-users">For R users</h2>
 <p>The same analysis engine is available as the R package <strong>usvtools</strong>, which also includes a version of the interface that runs in the web browser. It works on Windows, macOS and Linux.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. install the package (once)</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"remotes"</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"maRce10/SqueakID"</span>, <span class="at">subdir =</span> <span class="st">"usvtools"</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. install Python and PyTorch in a private environment, and the models (once per computer, about 1.2 GB)</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_install</span>()          <span class="co"># use usv_install(gpu = TRUE) for an NVIDIA graphics card</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_install_models</span>()   <span class="co"># downloads the models from the latest release</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_check</span>()            <span class="co"># checks that everything is in place</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. analyse</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_detect</span>(<span class="st">"folder/with/recordings"</span>, <span class="st">"folder/for/results"</span>, <span class="at">analysis =</span> <span class="st">"count50_22"</span>, <span class="at">bedding =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_app</span>()              <span class="co"># the interface, in the web browser</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. install the package (once)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"remotes"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"maRce10/SqueakID"</span>, <span class="at">subdir =</span> <span class="st">"usvtools"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. install Python and PyTorch in a private environment, and the models (once per computer, about 1.2 GB)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_install</span>()          <span class="co"># use usv_install(gpu = TRUE) for an NVIDIA graphics card</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_install_models</span>()   <span class="co"># downloads the models from the latest release</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_check</span>()            <span class="co"># checks that everything is in place</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. analyse</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_detect</span>(<span class="st">"folder/with/recordings"</span>, <span class="st">"folder/for/results"</span>, <span class="at">analysis =</span> <span class="st">"count50_22"</span>, <span class="at">bedding =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_app</span>(<span class="at">language =</span> <span class="st">"en"</span>)   <span class="co"># the interface, in the web browser</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>See <a href="./usage.html#from-r">How to use it</a> for all the options.</p>
 </section>
 <section id="about" class="level2">

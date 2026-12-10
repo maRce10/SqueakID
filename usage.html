@@ -147,10 +147,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="nav-link" href="./runtime.html"> 
 <span class="menu-text">Running time</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="https://marce10.github.io/rat_vocalization_alcohol/"> 
-<span class="menu-text">Research</span></a>
-  </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -227,7 +223,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p></p><figure class="figure"><p></p>
 <div>
 <pre class="mermaid mermaid-js">%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
-flowchart LR
+flowchart TD
   A["&lt;b&gt;1. Add recordings&lt;/b&gt;&lt;br/&gt;files or a whole folder"] --&gt; B{"Format check&lt;br/&gt;(automatic)"}
   B -- "250 kHz ✓" --&gt; D
   B -- "other rate ⚠" --&gt; C["&lt;b&gt;Homogenize&lt;/b&gt;&lt;br/&gt;make a 250-kHz copy"]
@@ -241,7 +237,7 @@ flowchart LR
 </div>
 </div>
 </div>
-<p>The program window has three numbered sections that follow these steps. The interface is in Spanish; the tables below give the English meaning of every control.</p>
+<p>The program window has three numbered sections that follow these steps. Choose the language (<strong>English, Spanish or Portuguese</strong>) at the top right. The program remembers it; the first time, it uses the language of the computer.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/interface.png" class="img-fluid figure-img" style="width:85.0%"></p>
@@ -258,30 +254,26 @@ flowchart LR
 </colgroup>
 <thead>
 <tr class="header">
-<th>Control (Spanish)</th>
-<th>Meaning</th>
+<th>Control</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>1. Grabaciones (wav, flac o aiff; a 250 kHz)</strong></td>
-<td>Section 1: recordings</td>
+<td><strong>Add files…</strong></td>
+<td>adds one or more recordings</td>
 </tr>
 <tr class="even">
-<td>Agregar archivos…</td>
-<td>Add files</td>
+<td><strong>Add folder…</strong></td>
+<td>adds every recording in a folder. If its sub-folders also have recordings, the program asks whether to include them; tick <em>include sub-folders</em> to include them without asking</td>
 </tr>
 <tr class="odd">
-<td>Agregar carpeta… · <em>incluir subcarpetas</em></td>
-<td>Add a folder · include sub-folders</td>
+<td><strong>Remove selected</strong> · <strong>Remove all</strong></td>
+<td>takes recordings off the list (the files are not deleted)</td>
 </tr>
 <tr class="even">
-<td>Quitar seleccionadas · Quitar todas</td>
-<td>Remove selected · remove all</td>
-</tr>
-<tr class="odd">
-<td>Homogeneizar (convertir a 250 kHz)</td>
-<td>Homogenize (convert to 250 kHz)</td>
+<td><strong>Homogenize (convert to 250 kHz)</strong></td>
+<td>makes 250-kHz copies of the recordings that need it (below)</td>
 </tr>
 </tbody>
 </table>
@@ -337,7 +329,7 @@ flowchart TD
   B -- "250 kHz" --&gt; OK["✓ ready"]
   B -- "150–249 kHz&lt;br/&gt;or above 250 kHz" --&gt; W["⚠ needs homogenization"]
   B -- "below 150 kHz,&lt;br/&gt;or damaged file" --&gt; X["✗ cannot be analysed&lt;br/&gt;(the program offers to remove it)"]
-  W --&gt; H["Homogenize: 250-kHz copy of the first channel&lt;br/&gt;saved as FLAC in a sub-folder &lt;code&gt;convertidas_250kHz&lt;/code&gt;&lt;br/&gt;next to the original"]
+  W --&gt; H["Homogenize: 250-kHz copy of the first channel&lt;br/&gt;saved as FLAC in a sub-folder &lt;code&gt;copies_250kHz&lt;/code&gt;&lt;br/&gt;next to the original"]
   H --&gt; OK2["✓ ready (the copy is analysed,&lt;br/&gt;results refer to the original)"]
 </pre>
 </div>
@@ -347,11 +339,11 @@ flowchart TD
 </div>
 <ol type="1">
 <li><strong>When you add recordings</strong>, the program reads the sampling rate of each one and marks it in the list: <strong>✓</strong> ready, <strong>⚠</strong> needs homogenization, <strong>✗</strong> cannot be analysed. A message under the list (green or red) summarizes the state.</li>
-<li>If there are recordings with ⚠, the program asks whether to homogenize them now. You can also do it later with the <strong>Homogeneizar</strong> button.</li>
-<li><strong>Homogenizing</strong> saves a 250-kHz copy (first channel, 16-bit FLAC) of each ⚠ recording in a sub-folder called <code>convertidas_250kHz</code> inside the recording’s folder. <strong>The originals are never modified</strong>, and recordings already at 250 kHz are not copied. Each sub-folder has a <code>conversion.csv</code> file listing the original file, its sampling rate and channels.</li>
-<li>The <strong>Analizar</strong> (analyse) button does not start while any recording has ⚠ or ✗.</li>
+<li>If there are recordings with ⚠, the program asks whether to homogenize them now. You can also do it later with the <strong>Homogenize</strong> button.</li>
+<li><strong>Homogenizing</strong> saves a 250-kHz copy (first channel, 16-bit FLAC) of each ⚠ recording in a sub-folder called <code>copies_250kHz</code> inside the recording’s folder. <strong>The originals are never modified</strong>, and recordings already at 250 kHz are not copied. Each sub-folder has a <code>conversion.csv</code> file listing the original file, its sampling rate and channels.</li>
+<li>The <strong>Analyse</strong> button does not start while any recording has ⚠ or ✗.</li>
 </ol>
-<p>The list always shows the <strong>original</strong> recordings. When you analyse, the program automatically uses the 250-kHz copy of each original that needed one, after checking that the copy was made from that same file (and after its last change). If you add the same folder again later, it finds the copies already made and does not convert them again. Copies are never counted twice.</p>
+<p>The list always shows the <strong>original</strong> recordings. When you analyse, the program automatically uses the 250-kHz copy of each original that needed one, after checking that the copy was made from that same file (and after its last change). If you add the same folder again later, it finds the copies already made and does not convert them again. Copies are never counted twice. Before version 0.7.0 the sub-folder had a Spanish name (<code>convertidas_250kHz</code>); the program still finds those copies.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -369,24 +361,7 @@ Converting cannot add what was not recorded
 </section>
 <section id="choose-where-to-save-the-results" class="level2">
 <h2 class="anchored" data-anchor-id="choose-where-to-save-the-results">2. Choose where to save the results</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Control (Spanish)</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>2. Carpeta donde guardar los resultados</strong> · Escoger…</td>
-<td>Section 2: folder for the results · choose…</td>
-</tr>
-</tbody>
-</table>
+<p>Press <strong>Choose…</strong> and pick a folder. Use a different folder for each analysis: results with the same name are replaced.</p>
 </section>
 <section id="choose-the-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="choose-the-analysis">3. Choose the analysis</h2>
@@ -397,54 +372,50 @@ Converting cannot add what was not recorded
 </colgroup>
 <thead>
 <tr class="header">
-<th>Control (Spanish)</th>
+<th>Option</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>Análisis</strong></td>
-<td>Analysis</td>
+<td><strong>Count 50-kHz USVs (fast)</strong></td>
+<td>number of 50-kHz calls</td>
 </tr>
 <tr class="even">
-<td>Contar VUS de 50 kHz (rápido)</td>
-<td>Count 50-kHz calls (fast)</td>
+<td><strong>Count 22-kHz USVs (fast)</strong></td>
+<td>number of 22-kHz calls</td>
 </tr>
 <tr class="odd">
-<td>Contar VUS de 22 kHz (rápido)</td>
-<td>Count 22-kHz calls (fast)</td>
+<td><strong>Count 50- and 22-kHz USVs (fast)</strong></td>
+<td>both counts</td>
 </tr>
 <tr class="even">
-<td>Contar VUS de 50 y de 22 kHz (rápido)</td>
-<td>Count 50- and 22-kHz calls (fast)</td>
+<td><strong>Classify 50-kHz USVs into subtypes</strong></td>
+<td>each 50-kHz call with its subtype</td>
 </tr>
 <tr class="odd">
-<td>Clasificar VUS de 50 kHz en subtipos</td>
-<td>Classify 50-kHz calls into subtypes</td>
+<td><strong>Classify 50-kHz USVs into subtypes and count 22-kHz USVs</strong></td>
+<td>both of the above</td>
 </tr>
 <tr class="even">
-<td>Clasificar VUS de 50 kHz en subtipos y contar VUS de 22 kHz</td>
-<td>Classify 50-kHz calls and count 22-kHz calls</td>
+<td><strong>The recordings have bedding</strong></td>
+<td>tick it if there was bedding on the cage floor (below)</td>
 </tr>
 <tr class="odd">
-<td><strong>Las grabaciones tienen burucha</strong></td>
-<td>The recordings have bedding</td>
+<td><strong>Results</strong></td>
+<td>only the annotation tables, or also a summary per recording</td>
 </tr>
 <tr class="even">
-<td><strong>Resultados</strong>: Solo las anotaciones / Anotaciones y resumen por grabación</td>
-<td>Results: only the annotation tables / annotations and a summary per recording</td>
+<td><strong>Format of the results tables</strong></td>
+<td>Excel (default) or CSV</td>
 </tr>
 <tr class="odd">
-<td><strong>Formato de las tablas de resultados</strong>: Excel (.xlsx) / CSV (.csv)</td>
-<td>Format of the results tables: Excel (default) or CSV</td>
-</tr>
-<tr class="even">
-<td>Analizar solo los primeros … minutos (0 = toda la grabación)</td>
-<td>Analyse only the first … minutes (0 = whole recording)</td>
+<td><strong>Analyse only the first … minutes</strong></td>
+<td>0 analyses the whole recording</td>
 </tr>
 </tbody>
 </table>
-<p><em>VUS</em> is the Spanish abbreviation of <em>ultrasonic vocalizations</em> (USV in English).</p>
+<p><em>USVs</em> are ultrasonic vocalizations.</p>
 <section id="which-analysis-should-i-choose" class="level3">
 <h3 class="anchored" data-anchor-id="which-analysis-should-i-choose">Which analysis should I choose?</h3>
 <div class="cell" data-layout-align="center">
@@ -474,16 +445,16 @@ flowchart TD
 </section>
 <section id="the-bedding-box" class="level3">
 <h3 class="anchored" data-anchor-id="the-bedding-box">The bedding box</h3>
-<p>Tick <strong>Las grabaciones tienen burucha</strong> if the rats were recorded on <strong>bedding</strong> (wood shavings or similar on the cage floor). Bedding makes rustling noise that overlaps with some calls, and the program adapts to it:</p>
+<p>Tick <strong>The recordings have bedding</strong> if the rats were recorded on <strong>bedding</strong> (wood shavings or similar on the cage floor). Bedding makes rustling noise that overlaps with some calls, and the program adapts to it:</p>
 <ul>
 <li><strong>50-kHz calls</strong>: the models work with and without bedding. Without bedding, the 50-kHz counter adds a second <strong>false-positive filter</strong> that removes doubtful detections (see <a href="./performance.html#counting-50-khz-calls">Performance</a>).</li>
-<li><strong>22-kHz calls</strong>: the 22-kHz counter works well <strong>without</strong> bedding but poorly <strong>with</strong> bedding (there were too few annotated 22-kHz calls on bedding to train it). If you tick the box and the analysis includes 22-kHz calls, the program shows a caution, asks whether to continue, and saves the caution in <code>ADVERTENCIA_22kHz.txt</code>. Check those detections in Raven.</li>
+<li><strong>22-kHz calls</strong>: the 22-kHz counter works well <strong>without</strong> bedding but poorly <strong>with</strong> bedding (there were too few annotated 22-kHz calls on bedding to train it). If you tick the box and the analysis includes 22-kHz calls, the program shows a caution, asks whether to continue, and saves the caution in <code>WARNING_22kHz.txt</code>. Check those detections in Raven.</li>
 </ul>
 </section>
 </section>
 <section id="analyse" class="level2">
 <h2 class="anchored" data-anchor-id="analyse">4. Analyse</h2>
-<p>Press <strong>Analizar</strong>. The progress bar also advances inside each recording and shows the percentage and the estimated time left. <strong>Cancelar</strong> (cancel) stops after the recording in progress; recordings already analysed are kept. At the end, <strong>Abrir la carpeta de resultados</strong> opens the results folder.</p>
+<p>Press <strong>Analyse</strong>. The progress bar also advances inside each recording and shows the percentage and the estimated time left. <strong>Cancel</strong> stops after the recording in progress; recordings already analysed are kept. At the end, <strong>Open the results folder</strong> shows the files.</p>
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
@@ -522,11 +493,11 @@ flowchart TD
 <td>Calls of each subtype, total, minutes and calls per minute; and the proportion of each subtype, per recording (classifying, with summary)</td>
 </tr>
 <tr class="even">
-<td><code>resumen_50_y_22kHz.xlsx</code></td>
+<td><code>summary_50_and_22kHz.xlsx</code></td>
 <td>When both call types are analysed: 50- and 22-kHz calls, minutes and calls per minute of each, per recording</td>
 </tr>
 <tr class="odd">
-<td><code>ajustes_de_formato.xlsx</code></td>
+<td><code>format_adjustments.xlsx</code></td>
 <td>Recordings analysed from their 250-kHz copy, and multichannel recordings (first channel analysed)</td>
 </tr>
 <tr class="even">
@@ -534,12 +505,12 @@ flowchart TD
 <td>Recordings that could not be analysed and why</td>
 </tr>
 <tr class="odd">
-<td><code>ADVERTENCIA_22kHz.txt</code></td>
+<td><code>WARNING_22kHz.txt</code></td>
 <td>Only when 22-kHz calls were counted in recordings marked as having bedding</td>
 </tr>
 </tbody>
 </table>
-<p>Column names in the summary tables are in Spanish: <code>archivo</code> = file, <code>VUS</code> = calls, <code>minutos</code> = minutes, <code>VUS_por_minuto</code> = calls per minute, <code>ruta</code> = path, <code>total</code> = all subtypes together.</p>
+<p>The column names of the summary tables (<code>file</code>, <code>USVs</code>, <code>minutes</code>, <code>USVs_per_minute</code>, <code>path</code>…) and the names of the last files of the list are in the language of the program: use the same language for tables you want to join later. <code>total</code> is all subtypes together.</p>
 <p>Counts are of <strong>whole calls</strong>: pieces less than 5 ms apart are one call. The 50-kHz subtypes are <code>flat</code>, <code>trill</code>, <code>complex</code> and the composite subtypes <code>complex-flat</code>, <code>complex-trills</code>, <code>step-flat</code>, <code>step-flat trills</code> and <code>step-trills trills</code>.</p>
 <section id="checking-the-detections-in-raven" class="level3">
 <h3 class="anchored" data-anchor-id="checking-the-detections-in-raven">Checking the detections in Raven</h3>
@@ -555,8 +526,8 @@ flowchart TD
 <section id="tips" class="level2">
 <h2 class="anchored" data-anchor-id="tips">Tips</h2>
 <ul>
-<li>To compare sessions of different length, use <strong>calls per minute</strong>, or set <em>Analizar solo los primeros … minutos</em> to the same number for all of them.</li>
-<li>Keep the original recordings and the <code>convertidas_250kHz</code> folders together; the program uses them to find the copies.</li>
+<li>To compare sessions of different length, use <strong>calls per minute</strong>, or set <em>Analyse only the first … minutes</em> to the same number for all of them.</li>
+<li>Keep the original recordings and the <code>copies_250kHz</code> folders together; the program uses them to find the copies.</li>
 <li>If the rat’s microphone is not on the first channel, split that channel first (for example in Audacity or Raven).</li>
 <li>For recordings made below 230 kHz, prefer <strong>Classify 50 kHz</strong> and take the total of <code>subtype_counts.xlsx</code>, which is less affected by the missing high frequencies than the counter.</li>
 </ul>
@@ -565,11 +536,12 @@ flowchart TD
 <h2 class="anchored" data-anchor-id="from-r">From R</h2>
 <p>The R package <strong>usvtools</strong> runs the same engine (installation on the <a href="./index.html#for-r-users">home page</a>). It also refuses to analyse recordings that are not at 250 kHz until they are homogenized, and it uses the copies automatically.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(usvtools)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_check_format</span>(<span class="st">"folder/with/recordings"</span>)      <span class="co"># sampling rate of each recording and whether it needs homogenizing</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_homogenize</span>(<span class="st">"folder/with/recordings"</span>)        <span class="co"># 250-kHz copies in convertidas_250kHz sub-folders</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_detect</span>(<span class="st">"folder/with/recordings"</span>, <span class="st">"folder/for/results"</span>)                          <span class="co"># classify 50-kHz calls</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_detect</span>(<span class="st">"folder/with/recordings"</span>, <span class="st">"folder/for/results"</span>, <span class="at">analysis =</span> <span class="st">"count50_22"</span>, <span class="at">bedding =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_app</span>()                                       <span class="co"># the interface in the web browser</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_language</span>(<span class="st">"en"</span>)                              <span class="co"># messages and tables: "es" (Spanish, default), "en" or "pt"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_check_format</span>(<span class="st">"folder/with/recordings"</span>)      <span class="co"># sampling rate of each recording and whether it needs homogenizing</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_homogenize</span>(<span class="st">"folder/with/recordings"</span>)        <span class="co"># 250-kHz copies in copies_250kHz sub-folders</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_detect</span>(<span class="st">"folder/with/recordings"</span>, <span class="st">"folder/for/results"</span>)                          <span class="co"># classify 50-kHz calls</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_detect</span>(<span class="st">"folder/with/recordings"</span>, <span class="st">"folder/for/results"</span>, <span class="at">analysis =</span> <span class="st">"count50_22"</span>, <span class="at">bedding =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_app</span>(<span class="at">language =</span> <span class="st">"en"</span>)                        <span class="co"># the interface in the web browser</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">

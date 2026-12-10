@@ -109,10 +109,6 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link active" href="./runtime.html" aria-current="page"> 
 <span class="menu-text">Running time</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="https://marce10.github.io/rat_vocalization_alcohol/"> 
-<span class="menu-text">Research</span></a>
-  </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -227,7 +223,7 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li><strong>The analysis.</strong> Counting 50- or 22-kHz calls takes a fraction of the time of classifying. If you only need the number of calls per minute, count instead of classifying.</li>
 <li><strong>Combined analyses</strong> (for example, classify 50 kHz and count 22 kHz) take the sum of their parts.</li>
-<li><strong>A graphics card.</strong> The Windows program uses the processor. The R package can use an NVIDIA graphics card (<code>usv_install(gpu = TRUE)</code>), which makes classification several times faster.</li>
+<li><strong>A graphics card.</strong> The program uses the processor. The R package can use an NVIDIA graphics card (<code>usv_install(gpu = TRUE)</code>), which makes classification several times faster.</li>
 <li><strong>Number of calls.</strong> Classification time grows with the number of calls, because each call is examined individually. Counting time depends almost only on the length of the recording.</li>
 <li><strong>Format conversion.</strong> Homogenizing a recording to 250 kHz takes a few seconds per minute of audio and is done only once.</li>
 <li><strong>Memory.</strong> Each recording is loaded completely into memory: one hour of a single-channel recording at 250 kHz needs about 4 GB of RAM while it is analysed (more for multichannel files). For very long recordings, analyse only the first minutes or split them.</li>
