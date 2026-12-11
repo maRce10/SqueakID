@@ -54,7 +54,7 @@ These links always download the latest version. Older versions and release notes
 To know which Mac you have, open the Apple menu → **About This Mac**: it says *Chip: Apple M…* or *Processor: Intel*.
 
 **Requirements:** about 2 GB of free disk space and at least 8 GB of RAM (long recordings are loaded completely into memory).
-Python and R are **not** needed, and neither is a graphics card: the program runs on the processor. There is no version for phones
+Python is **not** needed, and neither is a graphics card: the program runs on the processor. There is no version for phones
 or tablets.
 
 ## Installation
@@ -132,28 +132,6 @@ are never deleted. On Windows, versions before 0.6.0 were called "Analizar VUS";
 | The antivirus deletes or blocks the installer (Windows) | A common false alarm with packaged Python programs. Restore the file from the antivirus quarantine or ask your IT staff to allow it. |
 | A download link gives "404" | Try again in some minutes, or open the [releases page](https://github.com/maRce10/SqueakID/releases). |
 | The program closes or runs out of memory with long recordings | Close other programs, analyse only the first minutes, or use a computer with more RAM. |
-
-## For R users
-
-The same analysis engine is available as the R package **usvtools**, which also includes a version of the interface that runs
-in the web browser. It works on Windows, macOS and Linux.
-
-```r
-# 1. install the package (once)
-install.packages("remotes")
-remotes::install_github("maRce10/SqueakID", subdir = "usvtools")
-
-# 2. install Python and PyTorch in a private environment, and the models (once per computer, about 1.2 GB)
-usvtools::usv_install()          # use usv_install(gpu = TRUE) for an NVIDIA graphics card
-usvtools::usv_install_models()   # downloads the models from the latest release
-usvtools::usv_check()            # checks that everything is in place
-
-# 3. analyse
-usvtools::usv_detect("folder/with/recordings", "folder/for/results", analysis = "count50_22", bedding = FALSE)
-usvtools::usv_app(language = "en")   # the interface, in the web browser
-```
-
-See [How to use it](usage.qmd#from-r) for all the options.
 
 ## About
 

@@ -1,6 +1,6 @@
 # Builds the SqueakID installers for Windows, macOS (Apple silicon and Intel) and Ubuntu on GitHub runners.
 # Each program is tested after it is built (engine, models, languages, window). On master, when all of them pass, they are published in the
-# release v<VERSION> (version in usv_app/usv_gui.py and usv_app/setup.iss) together with the models (modelos_usv.zip, for the R package).
+# release v<VERSION> (version in usv_app/usv_gui.py and usv_app/setup.iss) together with the models (modelos_usv.zip).
 # Pushes to the branch build-test build and test everything without publishing.
 name: build-installers
 on:
@@ -109,7 +109,7 @@ jobs:
         with:
           path: out
           merge-multiple: true
-      - name: Models zip (for the R package, usv_install_models())
+      - name: Models zip
         id: ver
         run: |
           (cd usvtools/dist/modelos_usv && zip -q ../../../out/modelos_usv.zip *); ls -la out
@@ -132,6 +132,6 @@ jobs:
             | Mac with Intel processor | `SqueakID_mac_intel.dmg` |
             | Ubuntu 22.04 or later | `SqueakID_ubuntu_amd64.deb` |
 
-            `modelos_usv.zip` is only for the R package.
+            `modelos_usv.zip` (model files) is not needed to install the program.
 
             Installation steps: https://marce10.github.io/SqueakID/ · Instrucciones en español: https://github.com/${{ github.repository }}/blob/master/usv_app/README.md#instalación

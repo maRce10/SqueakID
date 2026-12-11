@@ -14,7 +14,6 @@ El programa está en **español, inglés y portugués**. El idioma se escoge arr
 - [Resultados](#resultados)
 - [Desempeño](#desempeño)
 - [Modelos](#modelos)
-- [Uso desde R](#uso-desde-r)
 - [Cómo se genera el instalador](#cómo-se-genera-el-instalador)
 
 ## Instalación
@@ -74,7 +73,6 @@ En una terminal, en la carpeta de la descarga: `sudo apt install ./SqueakID_ubun
 - **El antivirus borra o bloquea el `.exe`:** es un falso positivo frecuente con programas empaquetados con PyInstaller. Restaure el archivo desde la cuarentena del antivirus o pida al encargado de informática que lo permita.
 - **El enlace de descarga da error 404:** se está publicando una versión nueva. Intente más tarde o abra la página de [versiones](https://github.com/maRce10/SqueakID/releases).
 - **El programa se cierra o se queda sin memoria con grabaciones largas:** cierre otros programas o use una computadora con más RAM.
-- **Alternativa sin instalador:** el paquete de R `usvtools` hace lo mismo desde R (ver [Uso desde R](#uso-desde-r)).
 
 ## Formato de las grabaciones
 
@@ -214,20 +212,6 @@ Los modelos están en `usvtools/dist/modelos_usv/` y se incluyen dentro del inst
 | `usvtools/inst/python/rule_lookup.json` | Reglas de secuencia de sub-unidades → subtipo |
 
 El desarrollo de los modelos (grabaciones, entrenamiento y comparación de versiones) está en el sitio de investigación: [Rat vocalization models](https://marce10.github.io/rat_vocalization_alcohol/).
-
-## Uso desde R
-
-El mismo motor está disponible en el paquete de R **usvtools** (carpeta `usvtools/`). Funciona igual que el programa: `usv_detect()` no analiza nada si alguna grabación no está a 250 kHz y pide homogeneizarlas antes; las copias hechas con `usv_homogenize()` se usan automáticamente.
-
-```r
-usvtools::usv_check_format("carpeta/con/grabaciones")   # frecuencia de cada grabación y si hay que homogeneizarla
-usvtools::usv_homogenize("carpeta/con/grabaciones")     # copias a 250 kHz en subcarpetas copies_250kHz
-usvtools::usv_detect("carpeta/con/grabaciones", "carpeta/resultados")   # clasificar VUS de 50 kHz
-usvtools::usv_detect("carpeta/con/grabaciones", "carpeta/resultados", analysis = "count50_22", bedding = FALSE)
-# analysis: "count50", "count22", "count50_22", "classify50" o "classify50_count22"; bedding = TRUE avisa del desempeño pobre de 22 kHz
-usvtools::usv_app()                                     # interfaz en el navegador (mismo flujo que el programa)
-usvtools::usv_language("en")                            # mensajes y tablas en inglés ("es" por defecto, "en" o "pt")
-```
 
 ## Cómo se genera el instalador
 

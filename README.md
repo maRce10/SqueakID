@@ -20,21 +20,12 @@ The installers are not digitally signed, so Windows and macOS show a warning the
 
 Instrucciones completas en español: [usv_app/README.md](usv_app/README.md).
 
-## Use from R
-
-```r
-remotes::install_github("maRce10/SqueakID", subdir = "usvtools")
-usvtools::usv_install()          # Python environment
-usvtools::usv_install_models()   # downloads the models
-usvtools::usv_detect("recordings", "results", analysis = "classify50")
-```
-
 ## Contents
 
 | Folder | Content |
 |---|---|
 | `usv_app/` | desktop program (interface, installer scripts) and its manual in Spanish |
-| `usvtools/` | R package, Shiny app, detection engine (`inst/python/usvdetect.py`) and models (`dist/modelos_usv/`) |
+| `usvtools/` | detection engine (`inst/python/usvdetect.py`) and models (`dist/modelos_usv/`) |
 | `website/` | Quarto website: installation, manual, models, performance and running time |
 
 GitHub Actions builds and tests the installers and publishes them as a release (`.github/workflows/build.yml`).
