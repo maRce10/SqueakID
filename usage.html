@@ -20,41 +20,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -188,7 +153,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#checking-the-detections-in-raven" id="toc-checking-the-detections-in-raven" class="nav-link" data-scroll-target="#checking-the-detections-in-raven">Checking the detections in Raven</a></li>
   </ul></li>
   <li><a href="#tips" id="toc-tips" class="nav-link" data-scroll-target="#tips">Tips</a></li>
-  <li><a href="#from-r" id="toc-from-r" class="nav-link" data-scroll-target="#from-r">From R</a></li>
   </ul>
 </nav>
     </div>
@@ -531,55 +495,6 @@ flowchart TD
 <li>If the rat’s microphone is not on the first channel, split that channel first (for example in Audacity or Raven).</li>
 <li>For recordings made below 230 kHz, prefer <strong>Classify 50 kHz</strong> and take the total of <code>subtype_counts.xlsx</code>, which is less affected by the missing high frequencies than the counter.</li>
 </ul>
-</section>
-<section id="from-r" class="level2">
-<h2 class="anchored" data-anchor-id="from-r">From R</h2>
-<p>The R package <strong>usvtools</strong> runs the same engine (installation on the <a href="./index.html#for-r-users">home page</a>). It also refuses to analyse recordings that are not at 250 kHz until they are homogenized, and it uses the copies automatically.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(usvtools)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_language</span>(<span class="st">"en"</span>)                              <span class="co"># messages and tables: "es" (Spanish, default), "en" or "pt"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_check_format</span>(<span class="st">"folder/with/recordings"</span>)      <span class="co"># sampling rate of each recording and whether it needs homogenizing</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_homogenize</span>(<span class="st">"folder/with/recordings"</span>)        <span class="co"># 250-kHz copies in copies_250kHz sub-folders</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_detect</span>(<span class="st">"folder/with/recordings"</span>, <span class="st">"folder/for/results"</span>)                          <span class="co"># classify 50-kHz calls</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_detect</span>(<span class="st">"folder/with/recordings"</span>, <span class="st">"folder/for/results"</span>, <span class="at">analysis =</span> <span class="st">"count50_22"</span>, <span class="at">bedding =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">usv_app</span>(<span class="at">language =</span> <span class="st">"en"</span>)                        <span class="co"># the interface in the web browser</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Argument of <code>usv_detect()</code></th>
-<th>Values</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>analysis</code></td>
-<td><code>"count50"</code>, <code>"count22"</code>, <code>"count50_22"</code>, <code>"classify50"</code> (default), <code>"classify50_count22"</code></td>
-</tr>
-<tr class="even">
-<td><code>bedding</code></td>
-<td><code>TRUE</code> / <code>FALSE</code>: same as the bedding box</td>
-</tr>
-<tr class="odd">
-<td><code>summary</code></td>
-<td>also write the summary tables (default <code>TRUE</code>)</td>
-</tr>
-<tr class="even">
-<td><code>table_format</code></td>
-<td><code>"xlsx"</code> (Excel, default) or <code>"csv"</code></td>
-</tr>
-<tr class="odd">
-<td><code>recursive</code></td>
-<td>include sub-folders</td>
-</tr>
-<tr class="even">
-<td><code>max_minutes</code></td>
-<td>analyse only the first minutes</td>
-</tr>
-</tbody>
-</table>
 
 
 </section>

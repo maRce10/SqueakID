@@ -173,7 +173,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#if-something-goes-wrong" id="toc-if-something-goes-wrong" class="nav-link" data-scroll-target="#if-something-goes-wrong">If something goes wrong</a></li>
   </ul></li>
-  <li><a href="#for-r-users" id="toc-for-r-users" class="nav-link" data-scroll-target="#for-r-users">For R users</a></li>
   <li><a href="#about" id="toc-about" class="nav-link" data-scroll-target="#about">About</a></li>
   </ul>
 </nav>
@@ -291,7 +290,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>These links always download the latest version. Older versions and release notes are on the <a href="https://github.com/maRce10/SqueakID/releases">releases page</a>. You do not need a GitHub account. To know which Mac you have, open the Apple menu → <strong>About This Mac</strong>: it says <em>Chip: Apple M…</em> or <em>Processor: Intel</em>.</p>
-<p><strong>Requirements:</strong> about 2 GB of free disk space and at least 8 GB of RAM (long recordings are loaded completely into memory). Python and R are <strong>not</strong> needed, and neither is a graphics card: the program runs on the processor. There is no version for phones or tablets.</p>
+<p><strong>Requirements:</strong> about 2 GB of free disk space and at least 8 GB of RAM (long recordings are loaded completely into memory). Python is <strong>not</strong> needed, and neither is a graphics card: the program runs on the processor. There is no version for phones or tablets.</p>
 </section>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
@@ -366,23 +365,6 @@ Why does my computer warn me?
 </tbody>
 </table>
 </section>
-</section>
-<section id="for-r-users" class="level2">
-<h2 class="anchored" data-anchor-id="for-r-users">For R users</h2>
-<p>The same analysis engine is available as the R package <strong>usvtools</strong>, which also includes a version of the interface that runs in the web browser. It works on Windows, macOS and Linux.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. install the package (once)</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"remotes"</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"maRce10/SqueakID"</span>, <span class="at">subdir =</span> <span class="st">"usvtools"</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. install Python and PyTorch in a private environment, and the models (once per computer, about 1.2 GB)</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_install</span>()          <span class="co"># use usv_install(gpu = TRUE) for an NVIDIA graphics card</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_install_models</span>()   <span class="co"># downloads the models from the latest release</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_check</span>()            <span class="co"># checks that everything is in place</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. analyse</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_detect</span>(<span class="st">"folder/with/recordings"</span>, <span class="st">"folder/for/results"</span>, <span class="at">analysis =</span> <span class="st">"count50_22"</span>, <span class="at">bedding =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>usvtools<span class="sc">::</span><span class="fu">usv_app</span>(<span class="at">language =</span> <span class="st">"en"</span>)   <span class="co"># the interface, in the web browser</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>See <a href="./usage.html#from-r">How to use it</a> for all the options.</p>
 </section>
 <section id="about" class="level2">
 <h2 class="anchored" data-anchor-id="about">About</h2>
