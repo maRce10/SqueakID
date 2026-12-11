@@ -512,18 +512,29 @@ WARN_22_BEDDING = ("PRECAUCIÓN: el desempeño del contador de VUS de 22 kHz en 
                    "así que estos conteos de 22 kHz no son confiables: revise las detecciones en Raven antes de usarlas.")
 
 
-def raven_table(c, classify=True, call_type="50"):
+def raven_table(c, classify=True, call_type="50", path=""):
+    """Raven selection table of the calls of one recording. path: the recording (Raven's columns "Begin File" and "Begin Path");
+    call_type: "50 kHz" or "22 kHz" in every row"""
     lo, hi = CALL_BAND_HZ[str(call_type)]
     d = {"Selection": np.arange(1, len(c) + 1), "View": "Spectrogram 1", "Channel": 1,
          "Begin Time (s)": c.start.round(5).values, "End Time (s)": c.end.round(5).values,
-         "Low Freq (Hz)": lo, "High Freq (Hz)": hi}
+         "Low Freq (Hz)": lo, "High Freq (Hz)": hi, "Begin File": os.path.basename(path), "Begin Path": os.path.abspath(path) if path else "",
+         "call_type": f"{call_type} kHz"}
     if classify: d.update({"subtype": c.subtype.map(LAB_ES).values, "sequence": c.sequence.values, "confidence": c.confidence.round(3).values})
     return pd.DataFrame(d)
 
 
+def join_raven_tables(a, b):
+    """one selection table with the calls of both (50 and 22 kHz), sorted by time; subtype, sequence and confidence stay empty in 22-kHz calls"""
+    cols = list(a.columns) + [c for c in b.columns if c not in a.columns]; full = [x for x in (a, b) if len(x)]
+    t = (pd.concat(full, ignore_index=True) if full else a).reindex(columns=cols)
+    t = t.sort_values(["Begin Time (s)", "End Time (s)"], kind="stable", ignore_index=True); t["Selection"] = np.arange(1, len(t) + 1)
+    return t
+
+
 def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n_models=None, device="auto", threads=None,
         max_seconds=None, progress=None, resample=False, channel=1, originals=None, call_type="50", bedding=None,
-        table_format="xlsx"):
+        table_format="xlsx", tables=None):
     """Analyze a list of recordings. Writes one Raven selection table per recording (<name>.Table.1.selections.txt,
     one row per USV call) and all_calls.csv (all recordings). If summary: with classify, subtype_counts.csv and
     subtype_proportions.csv (calls of each subtype per recording, total, minutes analyzed, calls per minute);
@@ -535,11 +546,13 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
     does not change them); the analyzed copy is listed in ajustes_de_formato.csv.
     Recordings with the same name in different folders get _2, _3... in their output names.
     call_type="22": count 22-kHz calls (light detector contador_22khz; detection only, classify is ignored). Outputs get
-    the suffix _22kHz (<name>.22kHz.Table.1.selections.txt, all_calls_22kHz.csv, call_counts_22kHz.csv) so they do not
+    the suffix 22kHz (<name>.22kHz.Table.1.selections.txt, all_calls_22kHz.csv, call_counts_22kHz.csv) so they do not
     overwrite the 50-kHz results. This counter was validated only on recordings without bedding: with bedding=True a
     warning is returned (out["warning"]) and written to ADVERTENCIA_22kHz.txt in out_dir.
     table_format: "xlsx" (default; Excel) or "csv" for the results tables (all_calls, counts, proportions, errors,
     ajustes_de_formato); the Raven selection tables are always tab-separated text.
+    tables: dict shared by the stages of analyze() when both call types are analyzed ({recording: selection table}): the calls are
+    added to the table of the earlier stage, so that each recording gets a single <name>.Table.1.selections.txt with both types.
     progress(i, n, message) is called before / after each recording. Returns a dict with the output paths."""
     call_type = str(call_type)
     if call_type not in CALL_MODELS: raise ValueError("call_type must be '50' or '22'")
@@ -578,7 +591,9 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
         if "confidence" in c: c["confidence"] = c["confidence"].astype(float)
         c["duration_ms"] = ((c.end - c.start) * 1000).astype(float)
         base = os.path.splitext(name)[0]
-        raven_table(c, classify, call_type).to_csv(os.path.join(out_dir, base + tsfx + ".Table.1.selections.txt"), sep="\t", index=False)
+        tab = raven_table(c, classify, call_type, orig)
+        if tables is not None: tab = tables[name] = join_raven_tables(tables[name], tab) if name in tables else tab
+        tab.to_csv(os.path.join(out_dir, base + (tsfx if tables is None else "") + ".Table.1.selections.txt"), sep="\t", index=False)
         rows.append(c.assign(archivo=name, ruta=orig)); nmap[name] = len(c)
         if progress: progress(i + 1, len(files), tr("{f}: {n} VUS ({s} s)", f=name, n=len(c), s=round(time.time() - t0)))
     out = {"n_files": len(files), "n_ok": len(nmap), "errors": errors, "device": det.dev, "n_model_sets": det.n_sets, "classify": classify,
@@ -659,7 +674,8 @@ def analyze(files, out_dir, model_dir, analysis="classify50", bedding=False, sum
             threads=None, max_seconds=None, progress=None, originals=None, channel=1, table_format="xlsx"):
     """Run one of the program's analyses (see ANALYSES): count 50-kHz calls, count 22-kHz calls, count both, classify
     50-kHz calls into subtypes, or classify 50-kHz calls and count 22-kHz calls. Each stage is a call to run(); all
-    outputs go to out_dir (22-kHz outputs carry the suffix 22kHz). When both call types are analyzed and summary=True,
+    outputs go to out_dir (22-kHz outputs carry the suffix 22kHz). When both call types are analyzed, each recording gets a
+    single Raven selection table with both (column call_type) and, if summary=True,
     resumen_50_y_22kHz.csv gives per recording the 50- and 22-kHz calls, minutes analyzed and calls per minute.
     bedding: whether the recordings have bedding; with a 22-kHz stage and bedding=True, out["warning"] holds the
     warning that the 22-kHz counter performs poorly with bedding (also written to ADVERTENCIA_22kHz.txt).
@@ -667,14 +683,14 @@ def analyze(files, out_dir, model_dir, analysis="classify50", bedding=False, sum
     Returns a dict: stages (the run() result of each stage), n_files, n_ok, errors, device, warning, counts."""
     if analysis not in ANALYSES: raise ValueError(f"analysis must be one of {list(ANALYSES)}")
     stages = ANALYSES[analysis]; w = [_STAGE_WEIGHT[c] for _, c in stages]; tot = sum(w)
-    res, done = [], 0.0
+    res, done, tables = [], 0.0, {} if len(stages) > 1 else None
     for k, (ct, cl) in enumerate(stages):
         lab = (tr("Clasificando VUS de 50 kHz") if cl else tr("Contando VUS de {k} kHz", k=ct)) + (" " + tr("(paso {i} de {n})", i=k + 1, n=len(stages)) if len(stages) > 1 else "")
         def prog(i, n, msg, a=done / tot, b=w[k] / tot, lab=lab):
             if progress: progress(a + b * i / max(n, 1), 1, f"{lab}: {msg}")
         res.append(run(files, out_dir, model_dir, summary=summary, classify=cl, n_models=n_models, device=device, threads=threads,
                        max_seconds=max_seconds, progress=prog, channel=channel, originals=originals, call_type=ct, bedding=bedding,
-                       table_format=table_format))
+                       table_format=table_format, tables=tables))
         done += w[k]
     out = {"analysis": analysis, "stages": res, "n_files": res[0]["n_files"], "n_ok": min(r["n_ok"] for r in res),
            "errors": [dict(e, analisis=f"{r['call_type']} kHz") for r in res for e in r["errors"]], "device": res[0]["device"],

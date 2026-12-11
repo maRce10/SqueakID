@@ -3,7 +3,7 @@
 ; AppId = old name "Analizar VUS" (Inno's default AppId before 0.6.0), so SqueakID replaces the old installation
 AppId=Analizar VUS
 AppName=SqueakID
-AppVersion=0.7.1
+AppVersion=0.8.0
 AppPublisher=Centro de Investigacion en Neurociencias, Universidad de Costa Rica
 DefaultDirName={autopf}\SqueakID
 DefaultGroupName=SqueakID

@@ -646,5 +646,69 @@
  "Hay {n} grabaciones en subcarpetas que no se incluyen: use recursive = TRUE para incluirlas.": {
   "en": "There are {n} recordings in sub-folders that are not included: use recursive = TRUE to include them.",
   "pt": "Há {n} gravações em subpastas que não foram incluídas: use recursive = TRUE para incluí-las."
+ },
+ "Acerca de SqueakID": {
+  "en": "About SqueakID",
+  "pt": "Sobre o SqueakID"
+ },
+ "Versión {v} ({d})": {
+  "en": "Version {v} ({d})",
+  "pt": "Versão {v} ({d})"
+ },
+ "versión": {
+  "en": "version",
+  "pt": "versão"
+ },
+ "Detecta, cuenta y clasifica vocalizaciones ultrasónicas de ratas: las de 50 kHz (con sus subtipos) y las de 22 kHz (conteo).": {
+  "en": "Detects, counts and classifies rat ultrasonic vocalizations: 50-kHz calls (with their subtypes) and 22-kHz calls (counting).",
+  "pt": "Detecta, conta e classifica vocalizações ultrassônicas de ratos: as de 50 kHz (com seus subtipos) e as de 22 kHz (contagem)."
+ },
+ "Autor": {
+  "en": "Author",
+  "pt": "Autor"
+ },
+ "Centro de Investigación en Neurociencias, Universidad de Costa Rica": {
+  "en": "Neuroscience Research Center, University of Costa Rica",
+  "pt": "Centro de Pesquisa em Neurociências, Universidade da Costa Rica"
+ },
+ "Enlaces": {
+  "en": "Links",
+  "pt": "Links"
+ },
+ "Sitio web y manual": {
+  "en": "Website and manual",
+  "pt": "Site e manual"
+ },
+ "Código en GitHub": {
+  "en": "Code on GitHub",
+  "pt": "Código no GitHub"
+ },
+ "Versiones e instaladores": {
+  "en": "Versions and installers",
+  "pt": "Versões e instaladores"
+ },
+ "Informar de un problema": {
+  "en": "Report a problem",
+  "pt": "Relatar um problema"
+ },
+ "Desarrollo de los modelos": {
+  "en": "How the models were developed",
+  "pt": "Desenvolvimento dos modelos"
+ },
+ "Cómo citar": {
+  "en": "How to cite",
+  "pt": "Como citar"
+ },
+ "Copiar la cita": {
+  "en": "Copy citation",
+  "pt": "Copiar a citação"
+ },
+ "Copiada": {
+  "en": "Copied",
+  "pt": "Copiada"
+ },
+ "Cerrar": {
+  "en": "Close",
+  "pt": "Fechar"
  }
 }

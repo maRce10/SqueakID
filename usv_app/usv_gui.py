@@ -7,12 +7,15 @@ Formato: solo se analizan grabaciones a 250 kHz (en las de varios canales se usa
 revisa su frecuencia de muestreo; las que no estén a 250 kHz hay que homogeneizarlas (copias a 250 kHz en una subcarpeta
 copies_250kHz junto a los originales).
 """
-import os, sys, json, textwrap, threading, queue, time, traceback, subprocess, argparse
+import os, sys, json, textwrap, threading, queue, time, traceback, subprocess, argparse, webbrowser
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 APP_NAME = "SqueakID"
-VERSION = "0.7.1"
+VERSION = "0.8.0"
+RELEASE_DATE = "2026-12-11"
+AUTHOR = "Marcelo Araya-Salas"
+WEBSITE, GITHUB, RESEARCH = "https://marce10.github.io/SqueakID/", "https://github.com/maRce10/SqueakID", "https://marce10.github.io/rat_vocalization_alcohol/"
 if getattr(sys, "frozen", False):                       # PyInstaller
     BASE = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
 else:
@@ -97,6 +100,7 @@ class App(tk.Tk):
         self.lang_box = ttk.Combobox(top, textvariable=self.lang_name, values=list(LANGS.values()), state="readonly", width=12)
         self.lang_box.pack(side="right"); self.lang_box.bind("<<ComboboxSelected>>", self.set_language)
         ttk.Label(top, text="Idioma / Language / Língua").pack(side="right", padx=6)
+        self.about_btn = ttk.Button(top, text=tr("Acerca de SqueakID"), command=self.about); self.about_btn.pack(side="left")
 
         # 1. recordings
         f1 = ttk.LabelFrame(body, text=tr("1. Grabaciones (wav, flac o aiff; a 250 kHz)"), style="H.TLabelframe"); f1.pack(fill="both", expand=True, **pad)
@@ -164,6 +168,38 @@ class App(tk.Tk):
             o = w.pack_info(); o.pop("in"); w.pack_forget(); w.pack(**{**o, "side": "bottom"})
         f1.pack(fill="both", expand=True, **pad)
         self.sync(); self.fit()
+
+    def about(self):
+        """window with the version, date, author, links and how to cite the program"""
+        w = self.about_win = tk.Toplevel(self); w.title(tr("Acerca de SqueakID")); w.resizable(False, False); w.transient(self)
+        f = ttk.Frame(w, padding=18); f.pack(fill="both", expand=True)
+        head = ttk.Frame(f); head.pack(fill="x")
+        if hasattr(self, "icon"): ttk.Label(head, image=self.icon).pack(side="left", padx=(0, 14))
+        h = ttk.Frame(head); h.pack(side="left", anchor="w")
+        ttk.Label(h, text=APP_NAME, font=("Segoe UI", 18, "bold")).pack(anchor="w")
+        ttk.Label(h, text=tr("Versión {v} ({d})", v=VERSION, d=RELEASE_DATE)).pack(anchor="w")
+        par = lambda txt, **k: ttk.Label(f, text=txt, wraplength=480, justify="left", **k)
+        bold = ("Segoe UI", 10, "bold")
+        par(tr("Detecta, cuenta y clasifica vocalizaciones ultrasónicas de ratas: las de 50 kHz (con sus subtipos) y las de 22 kHz (conteo).")).pack(anchor="w", pady=(12, 0))
+        par(tr("Autor"), font=bold).pack(anchor="w", pady=(12, 0))
+        par(AUTHOR + "\n" + tr("Centro de Investigación en Neurociencias, Universidad de Costa Rica")).pack(anchor="w")
+        par(tr("Enlaces"), font=bold).pack(anchor="w", pady=(12, 0))
+        g = ttk.Frame(f); g.pack(anchor="w")
+        for i, (name, url) in enumerate([(tr("Sitio web y manual"), WEBSITE), (tr("Código en GitHub"), GITHUB), (tr("Versiones e instaladores"), GITHUB + "/releases"),
+                                         (tr("Informar de un problema"), GITHUB + "/issues"), (tr("Desarrollo de los modelos"), RESEARCH)]):
+            ttk.Label(g, text=name + ":").grid(row=i, column=0, sticky="w", padx=(0, 10))
+            l = tk.Label(g, text=url, fg="#1565c0", cursor="hand2", font=("Segoe UI", 10, "underline"), bg=ttk.Style(self).lookup("TFrame", "background") or self["bg"])
+            l.grid(row=i, column=1, sticky="w"); l.bind("<Button-1>", lambda e, u=url: webbrowser.open(u))
+        par(tr("Cómo citar"), font=bold).pack(anchor="w", pady=(12, 0))
+        cite = f"Araya-Salas, M. ({RELEASE_DATE[:4]}). SqueakID ({tr('versión')} {VERSION}). {WEBSITE}"
+        par(cite).pack(anchor="w")
+        b = ttk.Frame(f); b.pack(fill="x", pady=(16, 0))
+        def copy(): self.clipboard_clear(); self.clipboard_append(cite); cp.config(text=tr("Copiada"))
+        cp = ttk.Button(b, text=tr("Copiar la cita"), command=copy); cp.pack(side="left")
+        ttk.Button(b, text=tr("Cerrar"), command=w.destroy).pack(side="right")
+        w.bind("<Escape>", lambda e: w.destroy()); w.update_idletasks()
+        w.geometry(f"+{max(0, self.winfo_rootx() + (self.winfo_width() - w.winfo_reqwidth()) // 2)}+{max(0, self.winfo_rooty() + 60)}")
+        w.focus_set()
 
     def fit(self):
         """window large enough for the texts in this language and with the fonts of this computer, within the screen"""
@@ -382,14 +418,14 @@ class App(tk.Tk):
 def selftest(report):
     """used by the build (GitHub Actions): load the engine and all models and analyze a short synthetic recording
     with both analyses; writes OK or the error to `report` (the program has no console)."""
-    import tempfile, numpy as np, soundfile as sf
+    import tempfile, numpy as np, pandas as pd, soundfile as sf
     try:
         import usvdetect
         d = tempfile.mkdtemp(); f = os.path.join(d, "prueba.wav")
         sf.write(f, (0.01 * np.random.default_rng(0).standard_normal(250000 * 3)).astype("float32"), 250000)
         out = []
         for lang in LANGS:                                               # the window opens in every language
-            app = App(lang=lang); app.update(); t = app.go_btn["text"]; app.destroy(); out.append(f"window {lang}: ok ({t})")
+            app = App(lang=lang); app.update(); app.about(); app.update(); t = app.go_btn["text"]; app.destroy(); out.append(f"window {lang}: ok ({t})")
         for lang, summ in (("en", "summary_50_and_22kHz"), ("pt", "resumo_50_e_22kHz")):      # texts and tables in the other languages
             usv_i18n.set_lang(lang); r = usvdetect.analyze([f], os.path.join(d, lang), MODEL_DIR, analysis="count50_22", bedding=True, device="cpu")
             if not os.path.exists(os.path.join(d, lang, summ + ".xlsx")): raise RuntimeError(f"{lang}: no {summ}.xlsx {os.listdir(os.path.join(d, lang))}")
@@ -398,13 +434,19 @@ def selftest(report):
             o = os.path.join(d, an)
             r = usvdetect.analyze([f], o, MODEL_DIR, analysis=an, bedding=True, device="cpu")
             if r["errors"] or r["n_ok"] != 1: raise RuntimeError(f"{an}: {r['errors']}")
-            for tab in ("prueba.Table.1.selections.txt", "prueba.22kHz.Table.1.selections.txt", "resumen_50_y_22kHz.xlsx", "call_counts_22kHz.xlsx", "ADVERTENCIA_22kHz.txt"):
+            for tab in ("prueba.Table.1.selections.txt", "resumen_50_y_22kHz.xlsx", "call_counts_22kHz.xlsx", "ADVERTENCIA_22kHz.txt"):
                 if not os.path.exists(os.path.join(o, tab)): raise RuntimeError(f"{an}: no {tab}")
+            if os.path.exists(os.path.join(o, "prueba.22kHz.Table.1.selections.txt")): raise RuntimeError(f"{an}: the 22-kHz calls should be in the same table")
+            h = open(os.path.join(o, "prueba.Table.1.selections.txt"), encoding="utf-8").readline().rstrip("\n").split("\t")
+            if not {"Begin File", "Begin Path", "call_type"} <= set(h): raise RuntimeError(f"{an}: columns {h}")
             out.append(f"{an}: ok, " + ", ".join(f"{s['call_type']} kHz {s['n_model_sets']} model set(s)" for s in r["stages"]))
+        c50 = pd.DataFrame({"start": [1.0, 3.0], "end": [1.1, 3.1], "subtype": ["flat", "trill"], "sequence": ["flat", "trill"], "confidence": [0.9, 0.8]})
+        t = usvdetect.join_raven_tables(usvdetect.raven_table(c50, True, "50", f), usvdetect.raven_table(pd.DataFrame({"start": [2.0], "end": [2.5]}), False, "22", f))
+        if list(t.call_type) != ["50 kHz", "22 kHz", "50 kHz"] or list(t.Selection) != [1, 2, 3] or set(t["Begin File"]) != {"prueba.wav"} or set(t["Begin Path"]) != {os.path.abspath(f)}:
+            raise RuntimeError("joined table: " + t.to_string())
         det = usvdetect.CallDetector(MODEL_DIR, device="cpu")            # false-positive filter (recordings without bedding)
         if det.verifier is None: raise RuntimeError("no false-positive filter in detector_liviano.json")
         rg = np.random.default_rng(1); T = 5000; pr = rg.random((3, T)).astype("float32"); S = rg.integers(0, 255, (usvdetect.NF, T)).astype("uint8")
-        import pandas as pd
         kept = det.verify(pr, S, pd.DataFrame({"start": [0.5, 1.0, 2.0], "end": [0.53, 1.05, 2.02]}))
         out.append(f"false-positive filter: ok ({len(kept)} of 3 synthetic detections kept)")
         open(report, "w", encoding="utf-8").write("OK\n" + "\n".join(out) + "\n"); return 0

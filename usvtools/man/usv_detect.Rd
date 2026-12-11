@@ -51,7 +51,7 @@ invisibly, a list with the result of each analysis step (\code{stages}), the num
 Applies the models to each recording (wav, flac or aiff at 250 kHz) and writes the results in \code{out_dir}:
 one Raven selection table per recording and analysis (one row per USV; only the header if there are none),
 \code{all_calls} and, if \code{summary = TRUE}, the per-recording summary. 22-kHz outputs carry the suffix 22kHz
-(\code{<name>.22kHz.Table.1.selections.txt}, \code{all_calls_22kHz}, \code{call_counts_22kHz}). Results tables are .xlsx or .csv (see \code{table_format}).
+(\code{all_calls_22kHz}, \code{call_counts_22kHz}, and \code{<name>.22kHz.Table.1.selections.txt} when only 22-kHz calls are counted; with both types, each recording has a single selection table, see its column \code{call_type}). Results tables are .xlsx or .csv (see \code{table_format}).
 Only recordings at 250 kHz are analyzed: if any recording is at another sampling rate, nothing is analyzed and
 you are asked to run \code{usv_homogenize()} first (copies already made by it are used automatically).
 In recordings with several channels the first channel is analyzed.

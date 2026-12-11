@@ -125,6 +125,13 @@ jobs:
           body: |
             **SqueakID** detects, counts and classifies rat ultrasonic vocalizations. Interface in Spanish, English and Portuguese.
 
+            **New in this version**
+            - **About SqueakID** button: version, date, author, links and how to cite the program.
+            - The Raven selection tables include the name and the path of the recording (`Begin File`, `Begin Path`) and the type of call (`call_type`: 50 kHz or 22 kHz).
+            - When 50- and 22-kHz calls are analysed together, each recording gets a single selection table with both.
+
+            The models are the same as in 0.7.1.
+
             | Computer | File |
             |---|---|
             | Windows 10/11 | `SqueakID_instalador.exe` |
