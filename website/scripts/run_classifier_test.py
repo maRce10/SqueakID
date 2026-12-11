@@ -1,7 +1,7 @@
 """Run the installed classifier on the 18 C3188 test recordings (GPU) and
 save the per-recording subtype counts next to the manual ones -> website/data/classify_counts.csv"""
 import os, sys, pandas as pd
-ROOT = os.path.expanduser("~/Dropbox/Projects/SqueakID"); TD = os.path.expanduser("~/Dropbox/Projects/rat_usv_training_data")
+ROOT = os.path.expanduser("~/Dropbox/software/SqueakID"); TD = os.path.expanduser("~/Dropbox/Projects/rat_usv_training_data")
 sys.path.insert(0, os.path.join(ROOT, "usvtools/inst/python")); import usvdetect as u
 M = os.path.join(ROOT, "usvtools/dist/modelos_usv"); W = os.path.join(ROOT, "website/data")
 rec = pd.read_csv(os.path.join(TD, "data/processed/recordings.csv")); cal = pd.read_csv(os.path.join(TD, "data/processed/calls.csv"))

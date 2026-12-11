@@ -4,7 +4,7 @@ filter), from the test candidates saved by
 rat_vocalization_alcohol/scripts/detection/v5_verifier.py. Bedding recordings of both sources are
 pooled. Output: website/data/count_per_recording.csv, count_metrics.csv"""
 import os, json, pickle, numpy as np, pandas as pd
-ROOT = os.path.expanduser("~/Dropbox/Projects/SqueakID"); TD = os.path.expanduser("~/Dropbox/Projects/rat_usv_training_data")
+ROOT = os.path.expanduser("~/Dropbox/software/SqueakID"); TD = os.path.expanduser("~/Dropbox/Projects/rat_usv_training_data")
 V5 = os.path.join(TD, "output/models/verifier_v5"); W = os.path.join(ROOT, "website/data")
 rec = pd.read_csv(os.path.join(TD, "data/processed/recordings.csv")); test = rec[rec.split == "test"]
 th50 = json.load(open(os.path.join(ROOT, "usvtools/dist/modelos_usv/detector_liviano.json"))); v = th50["verifier"]

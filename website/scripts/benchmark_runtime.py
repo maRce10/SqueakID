@@ -2,7 +2,7 @@
 test recording: model loading and analysis time, on the processor with 4 threads (typical office / lab computer)
 and with all threads, and on the graphics card. Output: website/data/runtime.csv"""
 import os, sys, time, platform, subprocess, json, pandas as pd
-ROOT = os.path.expanduser("~/Dropbox/Projects/SqueakID"); TD = os.path.expanduser("~/Dropbox/Projects/rat_usv_training_data")
+ROOT = os.path.expanduser("~/Dropbox/software/SqueakID"); TD = os.path.expanduser("~/Dropbox/Projects/rat_usv_training_data")
 M = os.path.join(ROOT, "usvtools/dist/modelos_usv"); OUT = os.path.join(ROOT, "website/data/runtime.csv")
 PATH = os.path.join(TD, "data/raw/audio/c3188/742-B5-A30_0019.flac"); SEC = 300
 JOBS = [("Count 50-kHz calls", "call", "50", None), ("Count 22-kHz calls", "call", "22", None),

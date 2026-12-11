@@ -2,7 +2,7 @@
 models learn from) and the detections of the installed counters / classifier. Output: website/figures/*.png"""
 import os, sys, numpy as np, pandas as pd, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
-ROOT = os.path.expanduser("~/Dropbox/Projects/SqueakID"); TD = os.path.expanduser("~/Dropbox/Projects/rat_usv_training_data")
+ROOT = os.path.expanduser("~/Dropbox/software/SqueakID"); TD = os.path.expanduser("~/Dropbox/Projects/rat_usv_training_data")
 sys.path.insert(0, os.path.join(ROOT, "usvtools/inst/python")); import usvdetect as u
 M = os.path.join(ROOT, "usvtools/dist/modelos_usv"); F = os.path.join(ROOT, "website/figures")
 cal = pd.read_csv(os.path.join(TD, "data/processed/calls.csv")); c22 = pd.read_csv(os.path.join(TD, "data/processed/calls_22khz.csv"))

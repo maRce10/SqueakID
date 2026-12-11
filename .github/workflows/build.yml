@@ -118,35 +118,25 @@ jobs:
         run: |
           (cd usvtools/dist/modelos_usv && zip -q ../../../out/modelos_usv.zip *); ls -la out
           v=$(sed -n 's/^VERSION = "\(.*\)".*/\1/p' usv_app/usv_gui.py); echo "version=$v" >> "$GITHUB_OUTPUT"
-          # release already published (same version, updated in place): keep its commit; GitHub refuses to change it when the workflow file changed
-          t=$(git ls-remote origin "refs/tags/v$v" | cut -f1); echo "target=${t:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
-      - name: Publish GitHub Release
+      # same version published before: only its files and notes are replaced. The release itself is not changed, because GitHub does not let
+      # this token update a release whose commit has another version of the workflow file ("Resource not accessible by integration")
+      - name: Update the published release
+        id: upd
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.ver.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber; echo "done=yes" >> "$GITHUB_OUTPUT"
+            gh release edit "$TAG" --notes-file .github/release_notes.md || echo "::warning::the installers were replaced, but not the release notes"
+          fi
+      - name: Publish GitHub Release (new version)
+        if: steps.upd.outputs.done != 'yes'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.version }}
           name: SqueakID ${{ steps.ver.outputs.version }}
-          target_commitish: ${{ steps.ver.outputs.target }}
+          target_commitish: ${{ github.sha }}
           make_latest: true
           files: out/*
-          body: |
-            **SqueakID** detects, counts and classifies rat ultrasonic vocalizations. Interface in Spanish, English and Portuguese.
-
-            **New in this version**
-            - **About SqueakID** button: version, date, author, lab, links and how to cite the program.
-            - The Raven selection tables include the name and the path of the recording (`Begin File`, `Begin Path`) and the type of call (`call_type`: 50 kHz or 22 kHz).
-            - When 50- and 22-kHz calls are analysed together, each recording gets a single selection table with both.
-            - All the results files (names, columns and notes) are in English, whatever the language of the program.
-            - New logo, also shown in the main window.
-
-            The models are the same as in 0.7.1.
-
-            | Computer | File |
-            |---|---|
-            | Windows 10/11 | `SqueakID_instalador.exe` |
-            | Mac with Apple chip (M1 or later) | `SqueakID_mac_apple_silicon.dmg` |
-            | Mac with Intel processor | `SqueakID_mac_intel.dmg` |
-            | Ubuntu 22.04 or later | `SqueakID_ubuntu_amd64.deb` |
-
-            `modelos_usv.zip` (model files) is not needed to install the program.
-
-            Installation steps: https://marce10.github.io/SqueakID/ · Instrucciones en español: https://github.com/${{ github.repository }}/blob/master/usv_app/README.md#instalación
+          body_path: .github/release_notes.md
