@@ -1,3 +1,5 @@
+<p align="center"><img src="website/figures/logo.png" alt="SqueakID" width="380"></p>
+
 # SqueakID
 
 Automatic detection, counting and classification of rat ultrasonic vocalizations (USVs). SqueakID is a free

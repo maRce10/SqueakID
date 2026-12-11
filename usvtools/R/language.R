@@ -10,9 +10,9 @@
   s
 }
 
-#' Language of the messages and results tables
+#' Language of the messages
 #'
-#' Sets the language of the messages, of the column names of the results tables and of the interface opened by
+#' Sets the language of the messages and of the interface opened by
 #' \code{usv_app()}, for the current R session. Spanish is the default.
 #' @param language \code{"es"} (Spanish), \code{"en"} (English) or \code{"pt"} (Portuguese). If missing, the language
 #'   is not changed.

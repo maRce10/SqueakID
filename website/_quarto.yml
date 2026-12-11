@@ -13,9 +13,12 @@ website:
   title: "SqueakID"
   description: "Automatic detection, counting and classification of rat ultrasonic vocalizations"
   site-url: https://marce10.github.io/SqueakID/
+  favicon: figures/icon.png
   repo-url: https://github.com/maRce10/SqueakID
   page-navigation: true
   navbar:
+    logo: figures/icon.png
+    logo-alt: "SqueakID"
     background: "#ffffff"
     foreground: "#408AB4"
     left:

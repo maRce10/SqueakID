@@ -7,7 +7,7 @@ def py(path):
     t = ast.parse(open(path, encoding="utf-8").read()); consts = {}
     for n in ast.walk(t):
         if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and isinstance(n.value, (ast.Constant, ast.Tuple)): consts[n.targets[0].id] = n.value
-        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "tr" and n.args:
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("tr", "tr_en", "UserError") and n.args:
             a = n.args[0]; a = consts.get(a.id, a) if isinstance(a, ast.Name) else a
             if isinstance(a, ast.Constant): keys.setdefault(a.value, os.path.basename(path))
     for c in ast.literal_eval(consts["COLUMNS"]) if "COLUMNS" in consts else (): keys.setdefault(c, "COLUMNS")

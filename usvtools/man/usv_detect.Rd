@@ -25,17 +25,17 @@ usv_detect(
 \code{subtype_counts} and \code{subtype_proportions}), \code{"count50"} (count 50-kHz USVs with the fast light
 detector; \code{call_counts}), \code{"count22"} (count 22-kHz USVs; \code{call_counts_22kHz}),
 \code{"count50_22"} (count both) or \code{"classify50_count22"} (classify 50-kHz USVs and count 22-kHz USVs). When both
-call types are analyzed, \code{resumen_50_y_22kHz} gives the 50- and 22-kHz USVs per recording and per minute.}
+call types are analyzed, \code{summary_50_and_22kHz} gives the 50- and 22-kHz USVs per recording and per minute.}
 
 \item{bedding}{logical; whether the recordings have bedding. The 22-kHz counter performs poorly with bedding (validated
 only without bedding: F1 = 0.85; 0.27 with bedding): with a 22-kHz analysis and \code{bedding = TRUE} a warning is
-given and also written to \code{ADVERTENCIA_22kHz.txt}.}
+given and also written to \code{WARNING_22kHz.txt}.}
 
 \item{summary}{logical; also write the per-recording summary (calls per minute and, when classifying, per subtype).}
 
 \item{table_format}{format of the results tables: "xlsx" (Excel, default) or "csv". The Raven selection tables are
 always tab-separated text.
-Column names are in the language set with \code{usv_language()} (Spanish by default).}
+File and column names are always in English.}
 
 \item{recursive}{logical; when \code{files} is a folder, include its subfolders.}
 

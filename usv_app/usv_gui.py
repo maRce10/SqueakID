@@ -103,7 +103,7 @@ class App(tk.Tk):
         self.about_btn = ttk.Button(top, text=tr("Acerca de SqueakID"), command=self.about); self.about_btn.pack(side="left")
 
         # 1. recordings
-        f1 = ttk.LabelFrame(body, text=tr("1. Grabaciones (wav, flac o aiff; a 250 kHz)"), style="H.TLabelframe"); f1.pack(fill="both", expand=True, **pad)
+        f1 = ttk.LabelFrame(body, text=tr("1. Grabaciones (wav, flac o aiff)"), style="H.TLabelframe"); f1.pack(fill="both", expand=True, **pad)
         bar = ttk.Frame(f1); bar.pack(fill="x", padx=6, pady=4)
         ttk.Button(bar, text=tr("Agregar archivos..."), command=self.add_files).pack(side="left")
         ttk.Button(bar, text=tr("Agregar carpeta..."), command=self.add_folder).pack(side="left", padx=6)
@@ -120,9 +120,9 @@ class App(tk.Tk):
         self.fmt_lbl = tk.Label(ff, text=tr("Agregue las grabaciones: su formato se revisa al agregarlas."), anchor="w", justify="left", font=("Segoe UI", 10, "bold"))
         self.fmt_lbl.pack(fill="x")
         fr = ttk.Frame(ff); fr.pack(fill="x", pady=(2, 0))
-        ttk.Label(fr, text=tr("En grabaciones de varios canales se analiza el primer canal.")).pack(side="left")
+        note = ttk.Label(fr, text=tr("Se aceptan grabaciones de 150 kHz o más; las que no estén a 250 kHz se convierten con este botón. Con varios canales se analiza el primero."), wraplength=560, justify="left")
         self.homog_btn = ttk.Button(fr, text=tr("Homogeneizar (convertir a 250 kHz)"), command=self.start_homogenize, state="disabled")
-        self.homog_btn.pack(side="right")
+        self.homog_btn.pack(side="right"); note.pack(side="left", fill="x", expand=True)
 
         # 2. output
         f2 = ttk.LabelFrame(body, text=tr("2. Carpeta donde guardar los resultados"), style="H.TLabelframe"); f2.pack(fill="x", **pad)
@@ -172,12 +172,10 @@ class App(tk.Tk):
     def about(self):
         """window with the version, date, author, links and how to cite the program"""
         w = self.about_win = tk.Toplevel(self); w.title(tr("Acerca de SqueakID")); w.resizable(False, False); w.transient(self)
+        try: self.logo = tk.PhotoImage(file=os.path.join(BASE, "logo.png")); tk.Label(w, image=self.logo, bg="white", pady=6).pack(fill="x")
+        except tk.TclError: pass
         f = ttk.Frame(w, padding=18); f.pack(fill="both", expand=True)
-        head = ttk.Frame(f); head.pack(fill="x")
-        if hasattr(self, "icon"): ttk.Label(head, image=self.icon).pack(side="left", padx=(0, 14))
-        h = ttk.Frame(head); h.pack(side="left", anchor="w")
-        ttk.Label(h, text=APP_NAME, font=("Segoe UI", 18, "bold")).pack(anchor="w")
-        ttk.Label(h, text=tr("Versión {v} ({d})", v=VERSION, d=RELEASE_DATE)).pack(anchor="w")
+        ttk.Label(f, text=f"{APP_NAME}, " + tr("versión") + f" {VERSION} ({RELEASE_DATE})", font=("Segoe UI", 12, "bold")).pack(anchor="w")
         par = lambda txt, **k: ttk.Label(f, text=txt, wraplength=480, justify="left", **k)
         bold = ("Segoe UI", 10, "bold")
         par(tr("Detecta, cuenta y clasifica vocalizaciones ultrasónicas de ratas: las de 50 kHz (con sus subtipos) y las de 22 kHz (conteo).")).pack(anchor="w", pady=(12, 0))
@@ -426,7 +424,8 @@ def selftest(report):
         out = []
         for lang in LANGS:                                               # the window opens in every language
             app = App(lang=lang); app.update(); app.about(); app.update(); t = app.go_btn["text"]; app.destroy(); out.append(f"window {lang}: ok ({t})")
-        for lang, summ in (("en", "summary_50_and_22kHz"), ("pt", "resumo_50_e_22kHz")):      # texts and tables in the other languages
+        summ = "summary_50_and_22kHz"
+        for lang in ("en", "pt"):                                        # the results files are in English in every language
             usv_i18n.set_lang(lang); r = usvdetect.analyze([f], os.path.join(d, lang), MODEL_DIR, analysis="count50_22", bedding=True, device="cpu")
             if not os.path.exists(os.path.join(d, lang, summ + ".xlsx")): raise RuntimeError(f"{lang}: no {summ}.xlsx {os.listdir(os.path.join(d, lang))}")
         usv_i18n.set_lang("es")
@@ -434,9 +433,11 @@ def selftest(report):
             o = os.path.join(d, an)
             r = usvdetect.analyze([f], o, MODEL_DIR, analysis=an, bedding=True, device="cpu")
             if r["errors"] or r["n_ok"] != 1: raise RuntimeError(f"{an}: {r['errors']}")
-            for tab in ("prueba.Table.1.selections.txt", "resumen_50_y_22kHz.xlsx", "call_counts_22kHz.xlsx", "ADVERTENCIA_22kHz.txt"):
+            for tab in ("prueba.Table.1.selections.txt", "summary_50_and_22kHz.xlsx", "call_counts_22kHz.xlsx", "WARNING_22kHz.txt"):
                 if not os.path.exists(os.path.join(o, tab)): raise RuntimeError(f"{an}: no {tab}")
             if os.path.exists(os.path.join(o, "prueba.22kHz.Table.1.selections.txt")): raise RuntimeError(f"{an}: the 22-kHz calls should be in the same table")
+            h = list(usvdetect.load_table(os.path.join(o, "summary_50_and_22kHz.xlsx")).columns)
+            if h != ["file", "USVs_50kHz", "USVs_22kHz", "minutes", "USVs_50kHz_per_minute", "USVs_22kHz_per_minute", "path"]: raise RuntimeError(f"{an}: {h}")
             h = open(os.path.join(o, "prueba.Table.1.selections.txt"), encoding="utf-8").readline().rstrip("\n").split("\t")
             if not {"Begin File", "Begin Path", "call_type"} <= set(h): raise RuntimeError(f"{an}: columns {h}")
             out.append(f"{an}: ok, " + ", ".join(f"{s['call_type']} kHz {s['n_model_sets']} model set(s)" for s in r["stages"]))

@@ -5,6 +5,8 @@ toc: true
 ---
 
 ::: hero
+![](figures/logo.png){width=380px fig-alt="SqueakID logo: a rat and a sound wave"}
+
 **SqueakID** is a free program for Windows, Mac and Ubuntu that listens to audio recordings of rats and finds their
 **ultrasonic vocalizations**: short calls too high-pitched for humans to hear. It counts them, tells you how many there are per
 minute, and sorts the most common type of call into subtypes. You do not need to know programming, and the program works

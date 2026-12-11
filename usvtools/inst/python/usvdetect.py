@@ -10,7 +10,7 @@ Ensemble: all model sets in the model folder are applied and their probabilities
 """
 import os, glob, json, time
 import usv_i18n
-from usv_i18n import tr
+from usv_i18n import tr, tr_en, UserError
 import numpy as np, pandas as pd, soundfile as sf, torch, torch.nn as nn
 from scipy.signal import stft
 from scipy.ndimage import zoom, maximum_filter1d, median_filter
@@ -376,28 +376,28 @@ def _read(path, max_seconds=None, resample=False, channel=1):
     resample: if True, recordings at other sampling rates (>= 150 kHz) are resampled to 250 kHz; if False they are rejected."""
     info = sf.info(path)
     if info.samplerate != SR:
-        if not resample: raise ValueError(tr("{f}: {hz} Hz (se requieren 250000 Hz: hay que homogeneizar la grabación)", f=os.path.basename(path), hz=info.samplerate))
-        if info.samplerate < MIN_SR: raise ValueError(os.path.basename(path) + ": " + tr("{hz} Hz es muy baja (mínimo {m} Hz)", hz=info.samplerate, m=MIN_SR))
+        if not resample: raise UserError("{f}: {hz} Hz (se requieren 250000 Hz: hay que homogeneizar la grabación)", f=os.path.basename(path), hz=info.samplerate)
+        if info.samplerate < MIN_SR: raise UserError("{hz} Hz es muy baja (mínimo {m} Hz)", os.path.basename(path) + ": ", hz=info.samplerate, m=MIN_SR)
     frames = int(max_seconds * info.samplerate) if max_seconds else -1
     x, _ = sf.read(path, dtype="float32", frames=frames, always_2d=True)
     if x.shape[1] == 1: x = x[:, 0]                       # mono: the channel option does not apply
     elif channel == "mean": x = x.mean(1)
     else:
         ch = int(channel)
-        if ch < 1 or ch > x.shape[1]: raise ValueError(os.path.basename(path) + ": " + tr("no tiene el canal {c} (tiene {n})", c=ch, n=x.shape[1]))
+        if ch < 1 or ch > x.shape[1]: raise UserError("no tiene el canal {c} (tiene {n})", os.path.basename(path) + ": ", c=ch, n=x.shape[1])
         x = x[:, ch - 1]
     x = np.ascontiguousarray(x)
     return _resample(x, info.samplerate) if info.samplerate != SR else x
 
 
 def format_note(path, resample=False, channel=1):
-    """one row describing how a recording was read (for ajustes_de_formato.csv)"""
+    """one row describing how a recording was read (for format_adjustments)"""
     d = audio_format(path); notes = []
     if d["frecuencia_Hz"] != SR and resample:
-        notes.append(tr("remuestreada de {a} a {b} Hz", a=d["frecuencia_Hz"], b=SR))
-        if d["frecuencia_Hz"] < FULL_BAND_SR: notes.append(tr("sin información por encima de {k} kHz: pueden perderse llamadas muy agudas", k=d["frecuencia_Hz"] // 2000))
-    if d["canales"] > 1: notes.append(tr("promedio de los canales") if channel == "mean" else tr("canal {c} de {n}", c=channel, n=d["canales"]))
-    d["ajuste"] = "; ".join(notes) if notes else tr("ninguno")
+        notes.append(tr_en("remuestreada de {a} a {b} Hz", a=d["frecuencia_Hz"], b=SR))
+        if d["frecuencia_Hz"] < FULL_BAND_SR: notes.append(tr_en("sin información por encima de {k} kHz: pueden perderse llamadas muy agudas", k=d["frecuencia_Hz"] // 2000))
+    if d["canales"] > 1: notes.append(tr_en("promedio de los canales") if channel == "mean" else tr_en("canal {c} de {n}", c=channel, n=d["canales"]))
+    d["ajuste"] = "; ".join(notes) if notes else tr_en("ninguno")
     return d
 
 
@@ -417,13 +417,13 @@ def convert(files, out_dir, channel=1, progress=None):
             rel = os.path.relpath(os.path.dirname(f), base) if base else "."
             stem = os.path.join(out_dir, rel, os.path.splitext(name)[0]); dst = stem + ".flac"; k = 2
             while os.path.normcase(os.path.abspath(dst)) in used: dst = f"{stem}_{k}.flac"; k += 1
-            if os.path.abspath(dst) == os.path.abspath(f): raise ValueError(tr("el archivo convertido reemplazaría al original; escoja otra carpeta"))
+            if os.path.abspath(dst) == os.path.abspath(f): raise UserError("el archivo convertido reemplazaría al original; escoja otra carpeta")
             x = _read(f, None, True, channel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             sf.write(dst, np.clip(x, -1, 1), SR, subtype="PCM_16"); d["convertido"] = os.path.normpath(dst)
             used.add(os.path.normcase(os.path.abspath(dst)))
         except Exception as e:
-            d["convertido"] = ""; d["ajuste"] = f"ERROR: {e}"
+            d["convertido"] = ""; d["ajuste"] = f"ERROR: {getattr(e, 'en', e)}"
         rows.append(d)
     t = pd.DataFrame(rows); t.rename(columns=LOG_COLUMNS).to_csv(os.path.join(out_dir, "conversion.csv"), index=False)
     if progress: progress(len(files), len(files), tr("Listo"))
@@ -499,7 +499,7 @@ def homogenize(files, channel=1, progress=None):
             x = _read(f, None, True, channel); os.makedirs(os.path.dirname(dst), exist_ok=True)
             sf.write(dst, np.clip(x, -1, 1), SR, subtype="PCM_16"); d["convertido"] = os.path.normpath(dst)
         except Exception as e:
-            d["convertido"] = ""; d["ajuste"] = f"ERROR: {e}"
+            d["convertido"] = ""; d["ajuste"] = f"ERROR: {getattr(e, 'en', e)}"
         log = _homog_log(os.path.dirname(dst)); new = pd.DataFrame([d])
         if len(log) and "original" in log: log = log[log.original != d["original"]]
         pd.concat([log, new.astype(str)], ignore_index=True).rename(columns=LOG_COLUMNS).to_csv(os.path.join(os.path.dirname(dst), "conversion.csv"), index=False)
@@ -540,17 +540,18 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
     subtype_proportions.csv (calls of each subtype per recording, total, minutes analyzed, calls per minute);
     without classify (detection only, light detector), call_counts.csv (calls, minutes analyzed, calls per minute).
     resample / channel: how recordings that are not 250-kHz mono are read (see _read); every recording that needed an
-    adjustment is listed in ajustes_de_formato.csv.
+    adjustment is listed in format_adjustments.
     originals: optional list (same order as files) with the original recording of each file, when files are the 250-kHz
     copies made by homogenize(). All outputs then refer to the original (name and path; times are the same, resampling
-    does not change them); the analyzed copy is listed in ajustes_de_formato.csv.
+    does not change them); the analyzed copy is listed in format_adjustments.
     Recordings with the same name in different folders get _2, _3... in their output names.
     call_type="22": count 22-kHz calls (light detector contador_22khz; detection only, classify is ignored). Outputs get
     the suffix 22kHz (<name>.22kHz.Table.1.selections.txt, all_calls_22kHz.csv, call_counts_22kHz.csv) so they do not
     overwrite the 50-kHz results. This counter was validated only on recordings without bedding: with bedding=True a
-    warning is returned (out["warning"]) and written to ADVERTENCIA_22kHz.txt in out_dir.
+    warning is returned (out["warning"]) and written to WARNING_22kHz.txt in out_dir.
     table_format: "xlsx" (default; Excel) or "csv" for the results tables (all_calls, counts, proportions, errors,
-    ajustes_de_formato); the Raven selection tables are always tab-separated text.
+    format_adjustments); the Raven selection tables are always tab-separated text.
+    All results files are in English (file names, columns and notes), whatever the language of the program.
     tables: dict shared by the stages of analyze() when both call types are analyzed ({recording: selection table}): the calls are
     added to the table of the earlier stage, so that each recording gets a single <name>.Table.1.selections.txt with both types.
     progress(i, n, message) is called before / after each recording. Returns a dict with the output paths."""
@@ -579,13 +580,13 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
             c, _ = det.process(f, max_seconds, fmt)
             if os.path.normcase(os.path.abspath(orig)) != os.path.normcase(os.path.abspath(f)):
                 note = format_note(orig, True, channel); note["archivo"] = name; note["ruta_original"] = orig; note["copia_analizada"] = f
-                note["ajuste"] = tr("se analizó la copia a 250 kHz ({a})", a=note["ajuste"]); adj.append(note)
+                note["ajuste"] = tr_en("se analizó la copia a 250 kHz ({a})", a=note["ajuste"]); adj.append(note)
             else:
                 note = format_note(f, resample, channel); note["archivo"] = name
-                if note["ajuste"] != tr("ninguno"): adj.append(note)
+                if note["ajuste"] != tr_en("ninguno"): adj.append(note)
             dur = sf.info(f).duration; mins[name] = min(dur, max_seconds) / 60 if max_seconds else dur / 60
         except Exception as e:
-            errors.append({"archivo": name, "error": str(e)}); continue
+            errors.append({"archivo": name, "error": str(e), "en": getattr(e, "en", str(e))}); continue
         if c is None: c = pd.DataFrame(columns=cols)
         c = c.copy(); c[["start", "end"]] = c[["start", "end"]].astype(float)          # empty table: object dtype
         if "confidence" in c: c["confidence"] = c["confidence"].astype(float)
@@ -600,7 +601,7 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
            "call_type": call_type}
     if call_type == "22" and bedding:
         out["warning"] = tr(WARN_22_BEDDING)
-        with open(os.path.join(out_dir, tr("ADVERTENCIA_22kHz") + ".txt"), "w", encoding="utf-8") as fh: fh.write(tr(WARN_22_BEDDING) + "\n")
+        with open(os.path.join(out_dir, tr_en("ADVERTENCIA_22kHz") + ".txt"), "w", encoding="utf-8") as fh: fh.write(tr_en(WARN_22_BEDDING) + "\n")
     allc = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=["archivo", "subtype"] + cols)
     if combined and len(allc):
         a = allc[["archivo"] + cols + ["duration_ms", "ruta"]].copy()
@@ -620,8 +621,8 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
             n = pd.Series(nmap, dtype=float).reindex(names)
             out["counts"] = save_table(pd.DataFrame({"VUS": n.astype("Int64"), "minutos": m, "VUS_por_minuto": (n / m).round(2), "ruta": ruta}).rename_axis("archivo"),
                                        out_dir, f"call_counts{sfx}", table_format, index=True)
-    if errors: out["errors_table"] = save_table(pd.DataFrame(errors), out_dir, f"errors{sfx}", table_format)
-    if adj: out["format_adjustments"] = save_table(pd.DataFrame(adj), out_dir, tr("ajustes_de_formato") + sfx, table_format)
+    if errors: out["errors_table"] = save_table(pd.DataFrame([{"archivo": e["archivo"], "error": e["en"]} for e in errors]), out_dir, f"errors{sfx}", table_format)
+    if adj: out["format_adjustments"] = save_table(pd.DataFrame(adj), out_dir, tr_en("ajustes_de_formato") + sfx, table_format)
     out["n_adjusted"] = len(adj)
     if progress: progress(len(files), len(files), tr("Listo"))
     return out
@@ -629,7 +630,7 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
 
 TABLE_FORMATS = ("xlsx", "csv")
 EXCEL_MAX_ROWS = 1048575
-# columns of the results tables written in the chosen language (the other names are the same in all languages)
+# columns of the results tables: Spanish names in the code, English in the files whatever the language of the program
 COLUMNS = ("archivo", "ruta", "minutos", "VUS", "VUS_por_minuto", "VUS_50kHz", "VUS_22kHz", "VUS_50kHz_por_minuto", "VUS_22kHz_por_minuto",
            "frecuencia_Hz", "canales", "duracion_s", "formato", "listo_para_analizar", "ajuste", "ruta_original", "copia_analizada")
 
@@ -637,7 +638,7 @@ COLUMNS = ("archivo", "ruta", "minutos", "VUS", "VUS_por_minuto", "VUS_50kHz", "
 def save_table(df, out_dir, name, table_format="xlsx", index=False):
     """write a results table as Excel (<name>.xlsx, one sheet) or CSV (<name>.csv); returns the path. Excel needs openpyxl;
     without it, or for tables longer than an Excel sheet, the table is written as CSV."""
-    df = df.rename(columns={c: tr(c) for c in COLUMNS if c in df.columns}); df.index.name = tr(df.index.name) if index and df.index.name else df.index.name
+    df = df.rename(columns={c: tr_en(c) for c in COLUMNS if c in df.columns}); df.index.name = tr_en(df.index.name) if index and df.index.name else df.index.name
     if table_format not in TABLE_FORMATS: raise ValueError(f"table_format must be one of {TABLE_FORMATS}")
     if table_format == "xlsx" and len(df) <= EXCEL_MAX_ROWS:
         try:
@@ -645,7 +646,7 @@ def save_table(df, out_dir, name, table_format="xlsx", index=False):
             from openpyxl.utils import get_column_letter
             path = os.path.join(out_dir, name + ".xlsx")
             with pd.ExcelWriter(path, engine="openpyxl") as xw:
-                df.to_excel(xw, index=index, sheet_name=tr("datos")); ws = xw.sheets[tr("datos")]
+                df.to_excel(xw, index=index, sheet_name=tr_en("datos")); ws = xw.sheets[tr_en("datos")]
                 cols = ([df.index.name or ""] if index else []) + [str(c) for c in df.columns]
                 for k, c in enumerate(cols, 1):
                     ws.column_dimensions[get_column_letter(k)].width = min(max(len(c) + 2, 10), 60)
@@ -661,7 +662,7 @@ def save_table(df, out_dir, name, table_format="xlsx", index=False):
 def load_table(path, original_names=False):
     """read a results table; original_names: with the (Spanish) column names used in the code"""
     d = pd.read_excel(path) if path.lower().endswith(".xlsx") else pd.read_csv(path)
-    return d.rename(columns={tr(c): c for c in COLUMNS}) if original_names else d
+    return d.rename(columns={tr_en(c): c for c in COLUMNS}) if original_names else d
 
 
 ANALYSES = {   # analysis -> list of (call_type, classify) stages
@@ -676,9 +677,9 @@ def analyze(files, out_dir, model_dir, analysis="classify50", bedding=False, sum
     50-kHz calls into subtypes, or classify 50-kHz calls and count 22-kHz calls. Each stage is a call to run(); all
     outputs go to out_dir (22-kHz outputs carry the suffix 22kHz). When both call types are analyzed, each recording gets a
     single Raven selection table with both (column call_type) and, if summary=True,
-    resumen_50_y_22kHz.csv gives per recording the 50- and 22-kHz calls, minutes analyzed and calls per minute.
+    summary_50_and_22kHz gives per recording the 50- and 22-kHz calls, minutes analyzed and calls per minute.
     bedding: whether the recordings have bedding; with a 22-kHz stage and bedding=True, out["warning"] holds the
-    warning that the 22-kHz counter performs poorly with bedding (also written to ADVERTENCIA_22kHz.txt).
+    warning that the 22-kHz counter performs poorly with bedding (also written to WARNING_22kHz.txt).
     table_format: "xlsx" (Excel, default) or "csv" for the results tables.
     Returns a dict: stages (the run() result of each stage), n_files, n_ok, errors, device, warning, counts."""
     if analysis not in ANALYSES: raise ValueError(f"analysis must be one of {list(ANALYSES)}")
@@ -701,6 +702,6 @@ def analyze(files, out_dir, model_dir, analysis="classify50", bedding=False, sum
         s = pd.DataFrame({"archivo": a.archivo, "VUS_50kHz": n50}).merge(b[["archivo", "VUS", "minutos", "ruta"]].rename(columns={"VUS": "VUS_22kHz"}), on="archivo", how="left")
         s["VUS_50kHz_por_minuto"] = (s.VUS_50kHz / s.minutos).round(2); s["VUS_22kHz_por_minuto"] = (s.VUS_22kHz / s.minutos).round(2)
         out["counts"] = save_table(s[["archivo", "VUS_50kHz", "VUS_22kHz", "minutos", "VUS_50kHz_por_minuto", "VUS_22kHz_por_minuto", "ruta"]],
-                                   out_dir, tr("resumen_50_y_22kHz"), table_format)
+                                   out_dir, tr_en("resumen_50_y_22kHz"), table_format)
     if progress: progress(1, 1, tr("Listo"))
     return out

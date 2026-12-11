@@ -52,7 +52,8 @@ That is enough to capture sounds up to 125 kHz, which covers all rat ultrasonic 
 
 ### Format check and homogenization
 
-The program **only analyses recordings at 250 kHz**, the rate of every recording the models were trained with. This prevents
+You can add recordings made at **150 kHz or more**. The models work at 250 kHz, so the program converts the others first. It **only
+analyses recordings (or copies) at 250 kHz**, the rate of every recording the models were trained with. This prevents
 anyone from analysing recordings in another format by mistake.
 
 ```{mermaid}
@@ -175,9 +176,8 @@ Results tables are saved as **Excel** files (`.xlsx`, the default) or, if you ch
 Before version 0.8.0 the 22-kHz calls were always in a separate table, and the tables did not have the columns `Begin File`,
 `Begin Path` and `call_type`.
 
-The column names of the summary tables (`file`, `USVs`, `minutes`, `USVs_per_minute`, `path`...) and the names of the last files of
-the list are in the language of the program: use the same language for tables you want to join later. `total` is all subtypes
-together.
+All the results files (names, columns and notes) are in **English**, whatever the language of the program, so tables made by
+different people can be joined. Before version 0.8.0 some names were in the language of the program. `total` is all subtypes together.
 
 Counts are of **whole calls**: pieces less than 5 ms apart are one call. The 50-kHz subtypes are `flat`, `trill`, `complex`
 and the composite subtypes `complex-flat`, `complex-trills`, `step-flat`, `step-flat trills` and `step-trills trills`.

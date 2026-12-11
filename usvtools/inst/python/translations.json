@@ -187,10 +187,6 @@
   "en": "50-kHz (detection and subtypes) and 22-kHz (counting) ultrasonic vocalizations",
   "pt": "vocalizações ultrassônicas de 50 kHz (detecção e subtipos) e de 22 kHz (contagem)"
  },
- "1. Grabaciones (wav, flac o aiff; a 250 kHz)": {
-  "en": "1. Recordings (wav, flac or aiff; at 250 kHz)",
-  "pt": "1. Gravações (wav, flac ou aiff; em 250 kHz)"
- },
  "{n} grabaciones": {
   "en": "{n} recordings",
   "pt": "{n} gravações"
@@ -362,10 +358,6 @@
  "Quitar seleccionadas": {
   "en": "Remove selected",
   "pt": "Remover selecionadas"
- },
- "En grabaciones de varios canales se analiza el primer canal.": {
-  "en": "In multichannel recordings the first channel is analysed.",
-  "pt": "Em gravações com vários canais, o primeiro canal é analisado."
  },
  "Escoger...": {
   "en": "Choose...",
@@ -651,10 +643,6 @@
   "en": "About SqueakID",
   "pt": "Sobre o SqueakID"
  },
- "Versión {v} ({d})": {
-  "en": "Version {v} ({d})",
-  "pt": "Versão {v} ({d})"
- },
  "versión": {
   "en": "version",
   "pt": "versão"
@@ -710,5 +698,13 @@
  "Cerrar": {
   "en": "Close",
   "pt": "Fechar"
+ },
+ "1. Grabaciones (wav, flac o aiff)": {
+  "en": "1. Recordings (wav, flac or aiff)",
+  "pt": "1. Gravações (wav, flac ou aiff)"
+ },
+ "Se aceptan grabaciones de 150 kHz o más; las que no estén a 250 kHz se convierten con este botón. Con varios canales se analiza el primero.": {
+  "en": "Recordings at 150 kHz or more are accepted; those not at 250 kHz are converted with this button. In multichannel recordings the first channel is analysed.",
+  "pt": "São aceitas gravações de 150 kHz ou mais; as que não estiverem em 250 kHz são convertidas com este botão. Com vários canais, o primeiro é analisado."
  }
 }

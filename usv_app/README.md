@@ -1,3 +1,5 @@
+<p align="center"><img src="../website/figures/logo.png" alt="SqueakID" width="380"></p>
+
 # SqueakID
 
 Programa de escritorio para Windows, Mac y Ubuntu que **detecta y clasifica vocalizaciones ultrasónicas (VUS) de 50 kHz de ratas** en grabaciones de audio, y también **cuenta las VUS de 22 kHz**. Fue desarrollado en el proyecto C3188 del Centro de Investigación en Neurociencias de la Universidad de Costa Rica.
@@ -88,7 +90,7 @@ Los modelos se entrenaron con espectrogramas de grabaciones a **250 kHz**: venta
 
 ### Revisión del formato y homogeneización
 
-El programa **solo analiza grabaciones a 250 kHz**, la frecuencia de todas las grabaciones con que se entrenaron los modelos. Para que nadie analice por error grabaciones en otro formato:
+Se pueden agregar grabaciones de **150 kHz o más**. Los modelos trabajan a 250 kHz, así que el programa primero convierte las demás: **solo analiza grabaciones (o copias) a 250 kHz**, la frecuencia de todas las grabaciones con que se entrenaron los modelos. Para que nadie analice por error grabaciones en otro formato:
 
 1. **Al agregar grabaciones** (archivos o carpeta), el programa revisa en ese momento la frecuencia de muestreo de cada una. En la lista, cada grabación queda marcada:
    - **✓** lista (a 250 kHz), o ya homogeneizada antes (se analiza su copia a 250 kHz);
@@ -129,7 +131,7 @@ Prueba con una grabación de 3 minutos, analizada tal cual a 250 kHz y después 
      - **Contar VUS de 50 y de 22 kHz (rápido)**: corre los dos contadores.
      - **Clasificar VUS de 50 kHz en subtipos**: detecta las VUS de 50 kHz y las clasifica (más lento).
      - **Clasificar VUS de 50 kHz en subtipos y contar VUS de 22 kHz**: corre la clasificación de 50 kHz y el contador de 22 kHz.
-   - *Las grabaciones tienen burucha*: márquela si las grabaciones son con burucha. Si además el análisis incluye las VUS de 22 kHz, el programa muestra una **precaución**: el desempeño del contador de 22 kHz con burucha es pobre (solo se validó sin burucha; ver [Desempeño](#desempeño)). Al presionar Analizar pregunta si seguir de todos modos, y deja la precaución en `ADVERTENCIA_22kHz.txt`. Los modelos de 50 kHz funcionan con y sin burucha; sin burucha, el contador de 50 kHz aplica además un filtro de falsos positivos (ver [Desempeño](#desempeño)).
+   - *Las grabaciones tienen burucha*: márquela si las grabaciones son con burucha. Si además el análisis incluye las VUS de 22 kHz, el programa muestra una **precaución**: el desempeño del contador de 22 kHz con burucha es pobre (solo se validó sin burucha; ver [Desempeño](#desempeño)). Al presionar Analizar pregunta si seguir de todos modos, y deja la precaución en `WARNING_22kHz.txt`. Los modelos de 50 kHz funcionan con y sin burucha; sin burucha, el contador de 50 kHz aplica además un filtro de falsos positivos (ver [Desempeño](#desempeño)).
    - *Resultados*: solo las tablas de anotaciones, o también el resumen por grabación.
    - *Formato de las tablas de resultados*: **Excel (.xlsx)** (por defecto) o **CSV (.csv)**. Las tablas de selección de Raven son siempre de texto.
    - *Analizar solo los primeros ... minutos* (0 = toda la grabación).
@@ -144,7 +146,7 @@ Tiempos aproximados en una computadora sin tarjeta gráfica, para una grabación
 3. En **2. Carpeta donde guardar los resultados**, presione **Escoger...**.
 4. En **3. Opciones** escoja **Contar VUS de 50 kHz**, **Contar VUS de 22 kHz** o **Contar VUS de 50 y de 22 kHz**, marque **Las grabaciones tienen burucha** si corresponde, y escoja **Anotaciones y resumen por grabación**. Deje *Analizar solo los primeros … minutos* en 0, o ponga el mismo número de minutos para todas las sesiones si quiere compararlas con la misma duración.
 5. Presione **Analizar** y, al terminar, **Abrir la carpeta de resultados**.
-6. Los conteos están en `call_counts.xlsx` (`call_counts_22kHz.xlsx` para las de 22 kHz; con las dos, también en `resumen_50_y_22kHz.xlsx`): número de VUS, minutos analizados y **VUS por minuto** de cada grabación. Para revisar las detecciones, abra cada grabación en Raven con su tabla `<grabación>.Table.1.selections.txt` (si cuenta las de 50 y las de 22 kHz, las dos están en esa tabla; si cuenta solo las de 22 kHz, la tabla es `<grabación>.22kHz.Table.1.selections.txt`).
+6. Los conteos están en `call_counts.xlsx` (`call_counts_22kHz.xlsx` para las de 22 kHz; con las dos, también en `summary_50_and_22kHz.xlsx`): número de VUS, minutos analizados y **VUS por minuto** de cada grabación. Para revisar las detecciones, abra cada grabación en Raven con su tabla `<grabación>.Table.1.selections.txt` (si cuenta las de 50 y las de 22 kHz, las dos están en esa tabla; si cuenta solo las de 22 kHz, la tabla es `<grabación>.22kHz.Table.1.selections.txt`).
 
 Con grabaciones que originalmente estaban por debajo de 230 kHz (por ejemplo, 192 kHz), "Contar VUS de 50 kHz" puede encontrar menos VUS (−14 % en la prueba de arriba). Si necesita conteos comparables, use **Clasificar VUS de 50 kHz** y tome el total de `subtype_counts.xlsx`, que también trae VUS por minuto. No compare directamente conteos de grabaciones hechas a distintas frecuencias de muestreo.
 
@@ -161,9 +163,9 @@ Las tablas de resultados se guardan en Excel (`.xlsx`) o, si se escoge en *Forma
 | `call_counts.xlsx` | VUS, minutos y VUS por minuto por grabación (contar VUS de 50 kHz, con resumen) |
 | `all_calls_22kHz.xlsx`, `call_counts_22kHz.xlsx` | Lo mismo para las VUS de 22 kHz |
 | `<grabación>.22kHz.Table.1.selections.txt` | Tabla de selección de Raven cuando se cuentan solo las VUS de 22 kHz |
-| `resumen_50_y_22kHz.xlsx` | Cuando se analizan las dos: VUS de 50 kHz y de 22 kHz, minutos y VUS por minuto de cada una, por grabación (con resumen) |
-| `ADVERTENCIA_22kHz.txt` | Solo si se contaron VUS de 22 kHz en grabaciones marcadas con burucha: recuerda que el desempeño con burucha es pobre |
-| `ajustes_de_formato.xlsx` | Grabaciones analizadas a partir de su copia a 250 kHz (con la ruta de la copia) y grabaciones de varios canales (se analizó el canal 1), si las hay |
+| `summary_50_and_22kHz.xlsx` | Cuando se analizan las dos: VUS de 50 kHz y de 22 kHz, minutos y VUS por minuto de cada una, por grabación (con resumen) |
+| `WARNING_22kHz.txt` | Solo si se contaron VUS de 22 kHz en grabaciones marcadas con burucha: recuerda que el desempeño con burucha es pobre |
+| `format_adjustments.xlsx` | Grabaciones analizadas a partir de su copia a 250 kHz (con la ruta de la copia) y grabaciones de varios canales (se analizó el canal 1), si las hay |
 | `errors.xlsx` | Grabaciones que no se pudieron analizar y por qué (si las hay) |
 
 **Columnas de las tablas de selección:** las habituales de Raven (`Selection`, `View`, `Channel`, `Begin Time (s)`, `End Time (s)`, `Low Freq (Hz)`, `High Freq (Hz)`) y además:
@@ -177,9 +179,9 @@ Las tablas de resultados se guardan en Excel (`.xlsx`) o, si se escoge en *Forma
 
 Antes de la versión 0.8.0 las VUS de 22 kHz iban siempre en una tabla aparte, y las tablas no tenían las columnas `Begin File`, `Begin Path` y `call_type`.
 
-Los nombres de las columnas de las demás tablas y los de `resumen_50_y_22kHz`, `ajustes_de_formato` y `ADVERTENCIA_22kHz` salen en el idioma del programa. Use el mismo idioma para las tablas que después vaya a unir. `conversion.csv` siempre tiene los nombres de columnas en inglés.
+Todos los archivos de resultados (nombres, columnas y notas) salen en **inglés**, sea cual sea el idioma del programa, para que se puedan unir tablas hechas por distintas personas: `file` (grabación), `path` (ruta), `minutes` (minutos analizados), `USVs` (VUS), `USVs_per_minute` (VUS por minuto), `total` (todos los subtipos). Antes de la versión 0.8.0 algunos nombres salían en el idioma del programa.
 
-**Todos los resultados se refieren a la grabación original**, también cuando se analizó su copia homogeneizada a 250 kHz: los nombres de las tablas, la columna `archivo` y la columna `ruta` son los del original, y los tiempos son los mismos (remuestrear no cambia los tiempos), así que las tablas de Raven se pueden abrir sobre el original o sobre la copia. `ajustes_de_formato.xlsx` indica qué grabaciones se analizaron a partir de su copia y dónde está. Si dos grabaciones de carpetas distintas tienen el mismo nombre, la segunda lleva `_2` en sus resultados (la columna `ruta` dice cuál es cuál).
+**Todos los resultados se refieren a la grabación original**, también cuando se analizó su copia homogeneizada a 250 kHz: los nombres de las tablas, la columna `file` y la columna `path` son los del original, y los tiempos son los mismos (remuestrear no cambia los tiempos), así que las tablas de Raven se pueden abrir sobre el original o sobre la copia. `format_adjustments.xlsx` indica qué grabaciones se analizaron a partir de su copia y dónde está. Si dos grabaciones de carpetas distintas tienen el mismo nombre, la segunda lleva `_2` en sus resultados (la columna `path` dice cuál es cuál).
 
 Las cuentas son de **llamadas completas**: las sub-unidades a menos de 5 ms entre sí forman una sola llamada.
 
@@ -236,4 +238,4 @@ El flujo `.github/workflows/build.yml` corre en GitHub Actions (Windows, macOS c
 
 Si los cuatro pasan, los publica en el Release `v<versión>`. Para probar cambios sin publicar, súbalos a la rama `build-test`. Para sacar una versión nueva, cambie la versión en los tres archivos del paso 1, la fecha (`RELEASE_DATE` en `usv_gui.py`) y las novedades en `build.yml`.
 
-Archivos de esta carpeta: `usv_gui.py` (interfaz, tkinter), `usv_gui.spec` (PyInstaller), `setup.iss` (Inno Setup), `build_deb.sh` (paquete de Ubuntu), `icon.png`. El motor de análisis es `usvtools/inst/python/usvdetect.py` y los textos traducidos están en `usvtools/inst/python/translations.json`.
+Archivos de esta carpeta: `usv_gui.py` (interfaz, tkinter), `usv_gui.spec` (PyInstaller), `setup.iss` (Inno Setup), `build_deb.sh` (paquete de Ubuntu), `icon.png` y `logo.png` (hechos a partir de `logo.jpeg`). El motor de análisis es `usvtools/inst/python/usvdetect.py` y los textos traducidos están en `usvtools/inst/python/translations.json`.

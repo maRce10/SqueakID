@@ -2,7 +2,7 @@
 % Please edit documentation in R/language.R
 \name{usv_language}
 \alias{usv_language}
-\title{Language of the messages and results tables}
+\title{Language of the messages}
 \usage{
 usv_language(language)
 }
@@ -14,7 +14,7 @@ is not changed.}
 the language in use (invisibly when it is changed).
 }
 \description{
-Sets the language of the messages, of the column names of the results tables and of the interface opened by
+Sets the language of the messages and of the interface opened by
 \code{usv_app()}, for the current R session. Spanish is the default.
 }
 \examples{
