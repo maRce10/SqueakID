@@ -4,7 +4,7 @@ eng = "." if os.path.exists("usvdetect.py") else os.path.join("..", "usvtools", 
 version = re.search(r'^VERSION = "(.+)"', open("usv_gui.py", encoding="utf-8").read(), re.M).group(1)
 a = Analysis(["usv_gui.py"], pathex=[eng],
              datas=[(os.path.join(eng, "usvdetect.py"), "."), (os.path.join(eng, "usv_i18n.py"), "."), (os.path.join(eng, "rule_lookup.json"), "."),
-                    (os.path.join(eng, "translations.json"), "."), ("icon.png", "."), ("logo.png", "."), ("logo_small.png", "."), ("modelos", "modelos")],
+                    (os.path.join(eng, "translations.json"), "."), ("icon.png", "."), ("logo.png", "."), ("logo_small.png", "."), ("suwo_lab.png", "."), ("modelos", "modelos")],
              hiddenimports=["usvdetect", "usv_i18n", "scipy.signal", "scipy.ndimage", "soundfile", "openpyxl"],
              excludes=["torchvision", "matplotlib", "IPython", "jupyter", "notebook", "tensorboard", "torch.utils.tensorboard"])
 pyz = PYZ(a.pure)

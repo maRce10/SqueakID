@@ -174,8 +174,11 @@ class App(tk.Tk):
     def about(self):
         """window with the version, date, author, links and how to cite the program"""
         w = self.about_win = tk.Toplevel(self); w.title(tr("Acerca de SqueakID")); w.resizable(False, False); w.transient(self)
-        try: self.logo = tk.PhotoImage(file=os.path.join(BASE, "logo.png")); tk.Label(w, image=self.logo, bg="white", pady=6).pack(fill="x")
-        except tk.TclError: pass
+        head = tk.Frame(w, bg="white"); head.pack(fill="x"); self.logos = []
+        for k, name in enumerate(("logo.png", "suwo_lab.png")):           # the program and the lab
+            try: self.logos.append(tk.PhotoImage(file=os.path.join(BASE, name)))
+            except tk.TclError: continue
+            tk.Label(head, image=self.logos[-1], bg="white").grid(row=0, column=k, padx=10, pady=8); head.columnconfigure(k, weight=1)
         f = ttk.Frame(w, padding=18); f.pack(fill="both", expand=True)
         ttk.Label(f, text=f"{APP_NAME}, " + tr("versión") + f" {VERSION} ({RELEASE_DATE})", font=("Segoe UI", 12, "bold")).pack(anchor="w")
         par = lambda txt, **k: ttk.Label(f, text=txt, wraplength=480, justify="left", **k)
