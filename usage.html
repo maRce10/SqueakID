@@ -208,6 +208,13 @@ flowchart TD
 <figcaption>The program window.</figcaption>
 </figure>
 </div>
+<p><strong>About SqueakID</strong>, at the top left, shows the version and its date, the author, links to this website and to the code, where to report a problem, and how to cite the program.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/about.png" class="img-fluid figure-img" style="width:50.0%"></p>
+<figcaption>The About window.</figcaption>
+</figure>
+</div>
 </section>
 <section id="add-the-recordings" class="level2">
 <h2 class="anchored" data-anchor-id="add-the-recordings">1. Add the recordings</h2>
@@ -438,11 +445,11 @@ flowchart TD
 <tbody>
 <tr class="odd">
 <td><code>&lt;recording&gt;.Table.1.selections.txt</code></td>
-<td><strong>Raven selection table</strong>: one row (box) per 50-kHz call, with start, end and, when classified, subtype, sequence of pieces and confidence. Empty (headers only) if there were no calls</td>
+<td><strong>Raven selection table</strong>: one row (box) per call (columns below). When both 50- and 22-kHz calls are analysed, <strong>both are in this one table</strong>, sorted by time. Empty (headers only) if there were no calls</td>
 </tr>
 <tr class="even">
 <td><code>&lt;recording&gt;.22kHz.Table.1.selections.txt</code></td>
-<td>The same for 22-kHz calls</td>
+<td>The same table when only 22-kHz calls are counted</td>
 </tr>
 <tr class="odd">
 <td><code>all_calls.xlsx</code> · <code>all_calls_22kHz.xlsx</code></td>
@@ -474,11 +481,43 @@ flowchart TD
 </tr>
 </tbody>
 </table>
+<p><strong>Columns of the Raven selection tables:</strong> the usual ones of Raven (<code>Selection</code>, <code>View</code>, <code>Channel</code>, <code>Begin Time (s)</code>, <code>End Time (s)</code>, <code>Low Freq (Hz)</code>, <code>High Freq (Hz)</code>), plus:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Begin File</code></td>
+<td>name of the recording</td>
+</tr>
+<tr class="even">
+<td><code>Begin Path</code></td>
+<td>full path of the recording</td>
+</tr>
+<tr class="odd">
+<td><code>call_type</code></td>
+<td><code>50 kHz</code> or <code>22 kHz</code></td>
+</tr>
+<tr class="even">
+<td><code>subtype</code>, <code>sequence</code>, <code>confidence</code></td>
+<td>only when classifying: subtype, sequence of pieces and confidence of each 50-kHz call (empty in 22-kHz calls)</td>
+</tr>
+</tbody>
+</table>
+<p>Before version 0.8.0 the 22-kHz calls were always in a separate table, and the tables did not have the columns <code>Begin File</code>, <code>Begin Path</code> and <code>call_type</code>.</p>
 <p>The column names of the summary tables (<code>file</code>, <code>USVs</code>, <code>minutes</code>, <code>USVs_per_minute</code>, <code>path</code>…) and the names of the last files of the list are in the language of the program: use the same language for tables you want to join later. <code>total</code> is all subtypes together.</p>
 <p>Counts are of <strong>whole calls</strong>: pieces less than 5 ms apart are one call. The 50-kHz subtypes are <code>flat</code>, <code>trill</code>, <code>complex</code> and the composite subtypes <code>complex-flat</code>, <code>complex-trills</code>, <code>step-flat</code>, <code>step-flat trills</code> and <code>step-trills trills</code>.</p>
 <section id="checking-the-detections-in-raven" class="level3">
 <h3 class="anchored" data-anchor-id="checking-the-detections-in-raven">Checking the detections in Raven</h3>
-<p>Open a recording in Raven and then <em>File → Open Selection Table</em> with its <code>.Table.1.selections.txt</code>. Each call appears as a box on the spectrogram, with its subtype in the table. This is what it looks like (top: boxes drawn by hand; bottom: the program’s boxes for the same seconds):</p>
+<p>Open a recording in Raven and then <em>File → Open Selection Table</em> with its <code>.Table.1.selections.txt</code>. Each call appears as a box on the spectrogram, with its type (50 or 22 kHz) and subtype in the table. This is what it looks like (top: boxes drawn by hand; bottom: the program’s boxes for the same seconds):</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/example_50khz.png" class="img-fluid figure-img"></p>
