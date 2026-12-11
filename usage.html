@@ -30,6 +30,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
+<link href="./figures/icon.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
@@ -82,6 +83,9 @@ ul.task-list li input[type="checkbox"] {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./figures/icon.png" alt="SqueakID" class="navbar-logo">
+    </a>
     <a class="navbar-brand" href="./index.html">
     <span class="navbar-title">SqueakID</span>
     </a>
@@ -208,7 +212,7 @@ flowchart TD
 <figcaption>The program window.</figcaption>
 </figure>
 </div>
-<p><strong>About SqueakID</strong>, at the top left, shows the version and its date, the author, links to this website and to the code, where to report a problem, and how to cite the program.</p>
+<p><strong>About SqueakID</strong>, at the top next to the logo, shows the version and its date, the author, links to this website and to the code, where to report a problem, and how to cite the program.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/about.png" class="img-fluid figure-img" style="width:50.0%"></p>
@@ -288,7 +292,7 @@ flowchart TD
 </section>
 <section id="format-check-and-homogenization" class="level3">
 <h3 class="anchored" data-anchor-id="format-check-and-homogenization">Format check and homogenization</h3>
-<p>The program <strong>only analyses recordings at 250 kHz</strong>, the rate of every recording the models were trained with. This prevents anyone from analysing recordings in another format by mistake.</p>
+<p>You can add recordings made at <strong>150 kHz or more</strong>. The models work at 250 kHz, so the program converts the others first. It <strong>only analyses recordings (or copies) at 250 kHz</strong>, the rate of every recording the models were trained with. This prevents anyone from analysing recordings in another format by mistake.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div>
@@ -513,7 +517,7 @@ flowchart TD
 </tbody>
 </table>
 <p>Before version 0.8.0 the 22-kHz calls were always in a separate table, and the tables did not have the columns <code>Begin File</code>, <code>Begin Path</code> and <code>call_type</code>.</p>
-<p>The column names of the summary tables (<code>file</code>, <code>USVs</code>, <code>minutes</code>, <code>USVs_per_minute</code>, <code>path</code>…) and the names of the last files of the list are in the language of the program: use the same language for tables you want to join later. <code>total</code> is all subtypes together.</p>
+<p>All the results files (names, columns and notes) are in <strong>English</strong>, whatever the language of the program, so tables made by different people can be joined. Before version 0.8.0 some names were in the language of the program. <code>total</code> is all subtypes together.</p>
 <p>Counts are of <strong>whole calls</strong>: pieces less than 5 ms apart are one call. The 50-kHz subtypes are <code>flat</code>, <code>trill</code>, <code>complex</code> and the composite subtypes <code>complex-flat</code>, <code>complex-trills</code>, <code>step-flat</code>, <code>step-flat trills</code> and <code>step-trills trills</code>.</p>
 <section id="checking-the-detections-in-raven" class="level3">
 <h3 class="anchored" data-anchor-id="checking-the-detections-in-raven">Checking the detections in Raven</h3>
