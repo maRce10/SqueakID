@@ -100,6 +100,8 @@ class App(tk.Tk):
         self.lang_box = ttk.Combobox(top, textvariable=self.lang_name, values=list(LANGS.values()), state="readonly", width=12)
         self.lang_box.pack(side="right"); self.lang_box.bind("<<ComboboxSelected>>", self.set_language)
         ttk.Label(top, text="Idioma / Language / Língua").pack(side="right", padx=6)
+        try: self.small_logo = tk.PhotoImage(file=os.path.join(BASE, "logo_small.png")); ttk.Label(top, image=self.small_logo).pack(side="left", padx=(2, 16))
+        except tk.TclError: pass
         self.about_btn = ttk.Button(top, text=tr("Acerca de SqueakID"), command=self.about); self.about_btn.pack(side="left")
 
         # 1. recordings

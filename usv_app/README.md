@@ -6,7 +6,7 @@ Programa de escritorio para Windows, Mac y Ubuntu que **detecta y clasifica voca
 
 ![interfaz](captura_interfaz.png)
 
-El programa está en **español, inglés y portugués**. El idioma se escoge arriba a la derecha y el programa lo recuerda; la primera vez usa el idioma de la computadora. El botón **Acerca de SqueakID**, arriba a la izquierda, muestra la versión y su fecha, el autor, los enlaces al sitio web y al código, dónde informar de un problema y cómo citar el programa.
+El programa está en **español, inglés y portugués**. El idioma se escoge arriba a la derecha y el programa lo recuerda; la primera vez usa el idioma de la computadora. El botón **Acerca de SqueakID**, arriba junto al logo, muestra la versión y su fecha, el autor, los enlaces al sitio web y al código, dónde informar de un problema y cómo citar el programa.
 
 ## Contenido
 
@@ -238,4 +238,4 @@ El flujo `.github/workflows/build.yml` corre en GitHub Actions (Windows, macOS c
 
 Si los cuatro pasan, los publica en el Release `v<versión>`. Para probar cambios sin publicar, súbalos a la rama `build-test`. Para sacar una versión nueva, cambie la versión en los tres archivos del paso 1, la fecha (`RELEASE_DATE` en `usv_gui.py`) y las novedades en `build.yml`.
 
-Archivos de esta carpeta: `usv_gui.py` (interfaz, tkinter), `usv_gui.spec` (PyInstaller), `setup.iss` (Inno Setup), `build_deb.sh` (paquete de Ubuntu), `icon.png` y `logo.png` (hechos a partir de `logo.jpeg`). El motor de análisis es `usvtools/inst/python/usvdetect.py` y los textos traducidos están en `usvtools/inst/python/translations.json`.
+Archivos de esta carpeta: `usv_gui.py` (interfaz, tkinter), `usv_gui.spec` (PyInstaller), `setup.iss` (Inno Setup), `build_deb.sh` (paquete de Ubuntu), `icon.png`, `logo.png` y `logo_small.png` (hechos a partir de `logo.jpeg`). El motor de análisis es `usvtools/inst/python/usvdetect.py` y los textos traducidos están en `usvtools/inst/python/translations.json`.

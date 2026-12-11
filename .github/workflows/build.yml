@@ -130,7 +130,7 @@ jobs:
             - The Raven selection tables include the name and the path of the recording (`Begin File`, `Begin Path`) and the type of call (`call_type`: 50 kHz or 22 kHz).
             - When 50- and 22-kHz calls are analysed together, each recording gets a single selection table with both.
             - All the results files (names, columns and notes) are in English, whatever the language of the program.
-            - New logo.
+            - New logo, also shown in the main window.
 
             The models are the same as in 0.7.1.
 

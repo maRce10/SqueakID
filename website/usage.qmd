@@ -22,7 +22,7 @@ The program window has three numbered sections that follow these steps. Choose t
 
 ![The program window.](figures/interface.png){width=85%}
 
-**About SqueakID**, at the top left, shows the version and its date, the author, links to this website and to the code, where to
+**About SqueakID**, at the top next to the logo, shows the version and its date, the author, links to this website and to the code, where to
 report a problem, and how to cite the program.
 
 ![The About window.](figures/about.png){width=50%}
