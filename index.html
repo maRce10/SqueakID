@@ -172,7 +172,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#what-it-does" id="toc-what-it-does" class="nav-link active" data-scroll-target="#what-it-does">What it does</a></li>
-  <li><a href="#download" id="toc-download" class="nav-link" data-scroll-target="#download">Download</a></li>
+  <li><a href="#download" id="toc-download" class="nav-link" data-scroll-target="#download">Download</a>
+  <ul class="collapse">
+  <li><a href="#which-file-do-i-need" id="toc-which-file-do-i-need" class="nav-link" data-scroll-target="#which-file-do-i-need">Which file do I need?</a></li>
+  </ul></li>
   <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a>
   <ul class="collapse">
   <li><a href="#if-something-goes-wrong" id="toc-if-something-goes-wrong" class="nav-link" data-scroll-target="#if-something-goes-wrong">If something goes wrong</a></li>
@@ -299,7 +302,59 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>These links always download the latest version. Older versions and release notes are on the <a href="https://github.com/maRce10/SqueakID/releases">releases page</a>. You do not need a GitHub account. To know which Mac you have, open the Apple menu → <strong>About This Mac</strong>: it says <em>Chip: Apple M…</em> or <em>Processor: Intel</em>.</p>
-<p><strong>Requirements:</strong> about 2 GB of free disk space (5 GB for the NVIDIA package) and at least 8 GB of RAM (long recordings are loaded completely into memory). Python is <strong>not</strong> needed. A graphics card is not needed either, but it makes the analysis much faster: on Ubuntu the NVIDIA package uses an NVIDIA card (driver 525 or later), and the Windows installer uses a graphics card when it is faster than the processor. On a Mac the program runs on the processor. See <a href="./runtime.html">Running time</a>. There is no version for phones or tablets.</p>
+<section id="which-file-do-i-need" class="level3">
+<h3 class="anchored" data-anchor-id="which-file-do-i-need">Which file do I need?</h3>
+<p>Choose by your operating system. Only Ubuntu has two files, and the choice depends on the graphics card.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Your computer</th>
+<th>File</th>
+<th>Does it use the graphics card?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Windows 10 or 11</td>
+<td><code>SqueakID_instalador.exe</code></td>
+<td><strong>Yes</strong>, any card (NVIDIA, AMD or Intel), when it is faster than the processor</td>
+</tr>
+<tr class="even">
+<td>Mac with an Apple chip</td>
+<td><code>SqueakID_mac_apple_silicon.dmg</code></td>
+<td>No, it runs on the processor</td>
+</tr>
+<tr class="odd">
+<td>Mac with an Intel processor</td>
+<td><code>SqueakID_mac_intel.dmg</code></td>
+<td>No, it runs on the processor</td>
+</tr>
+<tr class="even">
+<td>Ubuntu with an NVIDIA card</td>
+<td><code>SqueakID_ubuntu_amd64_nvidia.deb</code></td>
+<td><strong>Yes</strong>, NVIDIA cards only (driver 525 or later)</td>
+</tr>
+<tr class="odd">
+<td>Ubuntu without an NVIDIA card (no card, or an AMD or Intel card)</td>
+<td><code>SqueakID_ubuntu_amd64.deb</code></td>
+<td>No, it runs on the processor</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Windows:</strong> one installer for every computer. When it opens the models, SqueakID times the graphics card against the processor and uses the faster one. On a computer without a card, or with a slow built-in one, it uses the processor.</li>
+<li><strong>Mac:</strong> the file depends only on the chip (Apple menu → <strong>About This Mac</strong>).</li>
+<li><strong>Ubuntu:</strong> to know whether to take the NVIDIA package, run <code>nvidia-smi</code> in a terminal. If it shows your card and a <em>Driver Version</em> of 525 or higher, take the NVIDIA package. If the command is not found or gives an error, take the ordinary one. The NVIDIA package also works without a card (it then runs on the processor at the same speed as the ordinary package), but it is a much larger download.</li>
+<li>On every system the results are the same with or without the card; the card only makes the analysis faster (more than 10 times with an NVIDIA card, see <a href="./runtime.html">Running time</a>). The option <em>Use the graphics card if there is one and it is faster than the processor</em> (on by default) can turn it off, and the final message says whether the card was used.</li>
+<li>The file <code>modelos_usv.zip</code> on the releases page is <strong>not</strong> needed: every installer already contains the models.</li>
+</ul>
+<p><strong>Requirements:</strong> about 2 GB of free disk space (5 GB for the NVIDIA package) and at least 8 GB of RAM (long recordings are loaded completely into memory). Python is <strong>not</strong> needed, and neither is a graphics card. There is no version for phones or tablets.</p>
+</section>
 </section>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
