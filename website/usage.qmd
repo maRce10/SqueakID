@@ -107,6 +107,7 @@ Press **Choose...** and pick a folder. Use a different folder for each analysis:
 | **Results** | only the annotation tables, or also a summary per recording |
 | **Format of the results tables** | Excel (default) or CSV |
 | **Analyse only the first ... minutes** | 0 analyses the whole recording |
+| **Use the graphics card if there is one and it is faster than the processor** | On by default. Ubuntu NVIDIA package: NVIDIA cards; Windows: any graphics card, used only if it is faster. Same results; the final message says what was used |
 
 *USVs* are ultrasonic vocalizations.
 

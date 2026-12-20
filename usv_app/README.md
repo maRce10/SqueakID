@@ -26,6 +26,7 @@ El programa está en **español, inglés y portugués**. El idioma se escoge arr
 | Mac con chip Apple (M1 o posterior) | [SqueakID_mac_apple_silicon.dmg](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_mac_apple_silicon.dmg) |
 | Mac con procesador Intel | [SqueakID_mac_intel.dmg](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_mac_intel.dmg) |
 | Ubuntu 22.04 o posterior | [SqueakID_ubuntu_amd64.deb](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_ubuntu_amd64.deb) |
+| Ubuntu con tarjeta gráfica NVIDIA (mucho más rápido) | [SqueakID_ubuntu_amd64_nvidia.deb](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_ubuntu_amd64_nvidia.deb) |
 
 Los pasos 1 a 3 son para Windows; más abajo están los de [Mac](#mac) y [Ubuntu](#ubuntu).
 
@@ -63,7 +64,7 @@ Si macOS dice que SqueakID "está dañado", abra la **Terminal**, pegue `xattr -
 
 ### Ubuntu
 
-En una terminal, en la carpeta de la descarga: `sudo apt install ./SqueakID_ubuntu_amd64.deb`. Después abra **SqueakID** desde el menú de aplicaciones o con el comando `squeakid`.
+En una terminal, en la carpeta de la descarga: `sudo apt install ./SqueakID_ubuntu_amd64.deb` (o `./SqueakID_ubuntu_amd64_nvidia.deb` para el paquete de tarjetas NVIDIA, que necesita el controlador 525 o posterior; instalar uno reemplaza al otro). Después abra **SqueakID** desde el menú de aplicaciones o con el comando `squeakid`.
 
 ### Actualizar o desinstalar
 
@@ -135,6 +136,7 @@ Prueba con una grabación de 3 minutos, analizada tal cual a 250 kHz y después 
    - *Resultados*: solo las tablas de anotaciones, o también el resumen por grabación.
    - *Formato de las tablas de resultados*: **Excel (.xlsx)** (por defecto) o **CSV (.csv)**. Las tablas de selección de Raven son siempre de texto.
    - *Analizar solo los primeros ... minutos* (0 = toda la grabación).
+   - *Usar la tarjeta gráfica si hay una y es más rápida que el procesador* (marcada por defecto): en Ubuntu, el paquete NVIDIA usa una tarjeta NVIDIA; en Windows, el programa prueba la tarjeta gráfica y la usa solo si es más rápida. En Mac se usa el procesador. Los resultados son los mismos; el mensaje final dice qué se usó.
 4. Presione **Analizar**. La barra de progreso avanza también dentro de cada grabación y muestra el porcentaje y el tiempo que falta (estimado). "Cancelar" detiene el análisis al terminar la grabación en curso; las grabaciones ya analizadas quedan guardadas.
 
 Tiempos aproximados en una computadora sin tarjeta gráfica, para una grabación de 15 min: clasificar unos 2.5 min; cada contador (50 o 22 kHz) alrededor de 1 min.

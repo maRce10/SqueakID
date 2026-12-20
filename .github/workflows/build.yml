@@ -1,4 +1,5 @@
-# Builds the SqueakID installers for Windows, macOS (Apple silicon and Intel) and Ubuntu on GitHub runners.
+# Builds the SqueakID installers for Windows, macOS (Apple silicon and Intel) and Ubuntu (two packages: processor only, and NVIDIA
+# graphics cards with PyTorch for CUDA) on GitHub runners. The Windows installer uses graphics cards through ONNX Runtime (DirectML).
 # Each program is tested after it is built (engine, models, languages, window). On master, when all of them pass, they are published in the
 # release v<VERSION> (version in usv_app/usv_gui.py and usv_app/setup.iss) together with the models (modelos_usv.zip).
 # Pushes to the branch build-test build and test everything without publishing.
@@ -23,10 +24,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: windows-latest, file: SqueakID_instalador.exe, torch: "torch --index-url https://download.pytorch.org/whl/cpu"}
+          - {os: windows-latest, file: SqueakID_instalador.exe, torch: "torch --index-url https://download.pytorch.org/whl/cpu", ort: "onnxruntime-directml"}
           - {os: macos-15, file: SqueakID_mac_apple_silicon.dmg, torch: "torch"}
           - {os: macos-15-intel, file: SqueakID_mac_intel.dmg, torch: "torch==2.2.2 numpy<2"}
           - {os: ubuntu-22.04, file: SqueakID_ubuntu_amd64.deb, torch: "torch --index-url https://download.pytorch.org/whl/cpu"}
+          # CUDA 12.6: NVIDIA driver 525 or newer. 2.14.1 is the last PyTorch for CUDA 12.6
+          - {os: ubuntu-22.04, file: SqueakID_ubuntu_amd64_nvidia.deb, torch: "torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126", nvidia: true}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -44,10 +47,17 @@ jobs:
           python -m pip install --upgrade pip
           set -f; t="${{ matrix.torch }}"; pip install $t
           if [ "${{ matrix.os }}" = macos-15-intel ]; then pip install "numpy<2" scipy "pandas<3" soundfile openpyxl pyinstaller pillow; else pip install numpy scipy pandas soundfile openpyxl pyinstaller pillow; fi
+          if [ -n "${{ matrix.ort }}" ]; then pip install "${{ matrix.ort }}" onnx; fi
+          if [ "${{ matrix.nvidia }}" = true ]; then
+            df -h . | tail -1
+            python usv_app/cuda_stubs.py "$(python -c 'import torch, os; print(os.path.dirname(os.path.dirname(torch.__file__)))')"
+            python -c "import torch; print(torch.__version__, 'CUDA', torch.version.cuda)"
+          fi
       - name: Build program (PyInstaller)
         working-directory: usv_app
         run: |
           cp -r ../usvtools/dist/modelos_usv modelos
+          if [ -n "${{ matrix.ort }}" ]; then python -c "import sys; sys.path.insert(0, '../usvtools/inst/python'); import usvdetect as u; t = u.export_onnx('modelos'); print(t); assert t.max_diff.max() < 1e-2"; fi
           python -m PyInstaller usv_gui.spec --noconfirm --clean
       - name: Test the program
         working-directory: usv_app
@@ -97,6 +107,7 @@ jobs:
         working-directory: usv_app
         run: |
           ./build_deb.sh "$VERSION" ../${{ matrix.file }}
+          ls -l ../${{ matrix.file }}; sz=$(stat -c %s ../${{ matrix.file }}); if [ "$sz" -ge 2000000000 ]; then echo "::error::the package is larger than a GitHub release file can be (2 GB)"; exit 1; fi
           sudo apt-get install -yq ../${{ matrix.file }}; cd /tmp; xvfb-run -a squeakid --selftest /tmp/st.txt || true; cat /tmp/st.txt; grep -q '^OK' /tmp/st.txt
       - uses: actions/upload-artifact@v4
         with:

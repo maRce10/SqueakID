@@ -706,5 +706,21 @@
  "Se aceptan grabaciones de 150 kHz o más; las que no estén a 250 kHz se convierten con este botón. Con varios canales se analiza el primero.": {
   "en": "Recordings at 150 kHz or more are accepted; those not at 250 kHz are converted with this button. In multichannel recordings the first channel is analysed.",
   "pt": "São aceitas gravações de 150 kHz ou mais; as que não estiverem em 250 kHz são convertidas com este botão. Com vários canais, o primeiro é analisado."
+ },
+ "tarjeta gráfica NVIDIA": {
+  "en": "NVIDIA graphics card",
+  "pt": "placa de vídeo NVIDIA"
+ },
+ "tarjeta gráfica": {
+  "en": "graphics card",
+  "pt": "placa de vídeo"
+ },
+ "procesador": {
+  "en": "processor",
+  "pt": "processador"
+ },
+ "Usar la tarjeta gráfica si hay una y es más rápida que el procesador": {
+  "en": "Use the graphics card if there is one and it is faster than the processor",
+  "pt": "Usar a placa de vídeo se houver uma e ela for mais rápida que o processador"
  }
 }

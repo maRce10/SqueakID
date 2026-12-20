@@ -103,6 +103,95 @@ def _load(net, path, dev):
     return net.to(dev).eval()
 
 
+# ---------------- graphics cards. NVIDIA cards with PyTorch built for CUDA (NVIDIA Ubuntu package); other cards through ONNX Runtime
+# with DirectML (Windows installer) or CUDA, with the networks exported with export_onnx (the PyTorch of that installer is for the processor)
+GPU_PROVIDERS = {"CUDAExecutionProvider": "cuda", "DmlExecutionProvider": "directml"}
+
+
+def _onnx_path(pt): return os.path.splitext(pt)[0] + ".onnx"
+
+
+def _nvidia_driver():
+    """True if the NVIDIA driver library can be loaded (without it the CUDA libraries are not even tried)"""
+    import ctypes, sys
+    for name in (["nvcuda.dll"] if sys.platform == "win32" else ["libcuda.so.1", "libcuda.so"]):
+        try: ctypes.CDLL(name); return True
+        except OSError: pass
+    return False
+
+
+def _ort_provider(device):
+    """(onnxruntime module, provider) to use: a graphics card if this ONNX Runtime supports one (device "auto"), or the
+    processor (device "onnx-cpu", for tests); (None, None) if there is none"""
+    try: import onnxruntime as ort
+    except Exception: return None, None
+    if device == "onnx-cpu": return ort, "CPUExecutionProvider"
+    av = ort.get_available_providers()
+    for p in GPU_PROVIDERS:
+        if p in av and (p != "CUDAExecutionProvider" or _nvidia_driver()): return ort, p
+    return None, None
+
+
+class _OrtNet:
+    """a network exported to ONNX, run with ONNX Runtime; called like the PyTorch network (tensors on the processor in and out).
+    If the card fails (for example, not enough memory), a batch is split in two; if a single input fails, the PyTorch network
+    is used on the processor from then on."""
+    def __init__(self, sess, net): self.sess, self.net, self.inp, self.failed = sess, net, sess.get_inputs()[0].name, False
+    def __call__(self, x):
+        if not self.failed:
+            try: return torch.from_numpy(self.sess.run(None, {self.inp: x.float().contiguous().numpy()})[0])
+            except Exception:
+                if len(x) > 1: h = len(x) // 2; return torch.cat([self(x[:h]), self(x[h:])])
+                self.failed = True
+        return self.net(x)
+
+
+@torch.no_grad()
+def _faster(a, b, x, reps=2):
+    """True if network a is faster than network b on input x"""
+    def t(f):
+        f(x); t0 = time.perf_counter()
+        for _ in range(reps): f(x)
+        return time.perf_counter() - t0
+    try: return t(a) < t(b)
+    except Exception: return False
+
+
+def _net_for(pt):
+    """empty network of the right kind for a model file"""
+    b = os.path.basename(pt)
+    if b.endswith("_det.pt"): return Net()
+    if b.endswith("_sub.pt"): return resnet(3)
+    if b.endswith("_call.pt"): return resnet(len(LAB))
+    if any(b.startswith(p) for p in CALL_MODELS.values()): return LightNet()
+    return None
+
+
+def export_onnx(model_dir, out_dir=None, check=True):
+    """write <name>.onnx (in out_dir, by default the model folder) for every network <name>.pt of the model folder, for the
+    ONNX Runtime that the installers use on graphics cards. check: compare ONNX Runtime and PyTorch on a random input.
+    Returns a table with the largest difference of each network."""
+    out_dir = out_dir or model_dir; os.makedirs(out_dir, exist_ok=True); rows = []
+    for pt in sorted(glob.glob(os.path.join(model_dir, "*.pt"))):
+        net = _net_for(pt)
+        if net is None: continue
+        net = _load(net, pt, "cpu"); img = isinstance(net, ResNet18)
+        x = torch.rand(2, 3, NF, 196) if img else torch.rand(1, NF, 3000)
+        dims = {0: "batch", 3: "time"} if img else {0: "batch", 2: "frames"}
+        dst = os.path.join(out_dir, os.path.basename(_onnx_path(pt)))
+        torch.onnx.export(net, (x,), dst, input_names=["x"], output_names=["y"], dynamic_axes={"x": dims, "y": {0: "batch"} if img else {0: "batch", 2: "frames"}},
+                          opset_version=17, dynamo=False)
+        r = {"model": os.path.basename(pt)}
+        if check:
+            import onnxruntime as ort
+            s = ort.InferenceSession(dst, providers=["CPUExecutionProvider"])
+            x2 = torch.rand(3, 3, NF, 256) if img else torch.rand(1, NF, 5001)
+            with torch.no_grad(): y = net(x2).numpy()
+            r["max_diff"] = float(np.abs(s.run(None, {"x": x2.numpy()})[0] - y).max())
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
 def find_model_sets(model_dir):
     """model sets = files <name>_det.pt with matching <name>_sub.pt and <name>_call.pt"""
     sets = []
@@ -120,16 +209,48 @@ class Detector:
             try: self.sub(min(max(frac, 0.0), 1.0))
             except Exception: pass
 
-    def __init__(self, model_dir, n_models=None, device="auto", threads=None):
-        if device == "auto": device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.dev = device
+    def _place(self, nets, paths, device, threads):
+        """put the networks on the processor or on a graphics card. device: "auto" (a card if there is one: PyTorch with CUDA,
+        or the ONNX Runtime of the installers with CUDA or DirectML; DirectML only if it is faster than the processor), "cpu",
+        "cuda", or "onnx-cpu" (ONNX Runtime on the processor, for tests). Sets self.dev (where tensors go) and self.device."""
         if threads: torch.set_num_threads(int(threads))
+        if device == "auto" and torch.cuda.is_available(): device = "cuda"
+        self.dev = self.device = "cpu"; self._nets = nets
+        if device not in ("auto", "onnx-cpu"):
+            self.dev = self.device = device; self._nets = [n.to(device) for n in nets]; return self._nets
+        ort, prov = _ort_provider(device)
+        if ort is None or not all(os.path.exists(_onnx_path(p)) for p in paths): return nets
+        if prov == "CUDAExecutionProvider" and hasattr(ort, "preload_dlls"):
+            try: ort.preload_dlls()                       # CUDA and cuDNN libraries installed with pip (nvidia-* packages)
+            except Exception: pass
+        o = ort.SessionOptions()
+        if threads: o.intra_op_num_threads = int(threads)
+        if prov == "DmlExecutionProvider": o.enable_mem_pattern = False; o.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+        try:
+            po = {"CUDAExecutionProvider": {"cudnn_conv_algo_search": "HEURISTIC", "arena_extend_strategy": "kSameAsRequested"}}.get(prov, {})
+            pv = [(prov, po)] + (["CPUExecutionProvider"] if prov != "CPUExecutionProvider" else [])
+            sess = [ort.InferenceSession(_onnx_path(p), o, providers=pv) for p in paths]
+        except Exception:
+            return nets
+        if sess[0].get_providers()[0] != prov: return nets
+        w = [_OrtNet(s, n) for s, n in zip(sess, nets)]
+        if prov == "DmlExecutionProvider" and not _faster(w[0], nets[0], torch.rand(1, NF, 8192)): return nets   # DirectML also runs on slow software adapters
+        self.device = GPU_PROVIDERS.get(prov, "onnx-cpu"); self._nets = w
+        return w
+
+    def device_used(self):
+        """"cpu", "cuda", "directml" or "onnx-cpu"; "cpu" if the card failed and the processor was used instead"""
+        return "cpu" if any(getattr(n, "failed", False) for n in self._nets) else self.device
+
+    def __init__(self, model_dir, n_models=None, device="auto", threads=None):
         sets = find_model_sets(model_dir)
         if not sets: raise FileNotFoundError(f"no model sets (*_det.pt, *_sub.pt, *_call.pt) in {model_dir}")
         if n_models: sets = sets[:int(n_models)]
-        self.dets = [_load(Net(), d, device) for d, _, _ in sets]
-        self.subs = [_load(resnet(3), s, device) for _, s, _ in sets]
-        self.calls = [_load(resnet(len(LAB)), c, device) for _, _, c in sets]
+        k = len(sets); paths = [d for d, _, _ in sets] + [s for _, s, _ in sets] + [c for _, _, c in sets]
+        nets = [_load(Net(), d, "cpu") for d, _, _ in sets] + [_load(resnet(3), s, "cpu") for _, s, _ in sets] + \
+               [_load(resnet(len(LAB)), c, "cpu") for _, _, c in sets]
+        nets = self._place(nets, paths, device, threads)
+        self.dets, self.subs, self.calls = nets[:k], nets[k:2 * k], nets[2 * k:]
         self.n_sets = len(sets)
         bj = os.path.join(model_dir, "detector_band.json")   # band-pass of the frame detector input (if the detectors were trained with it)
         lo, hi = json.load(open(bj))["band_khz"] if os.path.exists(bj) else (0, 1e9)
@@ -260,13 +381,10 @@ class CallDetector(Detector):
     """detection only: light detector of whole calls (files <prefix>*.pt + <prefix>.json in the model folder;
     prefix detector_liviano for 50-kHz calls, contador_22khz for 22-kHz calls)"""
     def __init__(self, model_dir, device="auto", threads=None, call_type="50", bedding=None):
-        if device == "auto": device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.dev = device
-        if threads: torch.set_num_threads(int(threads))
         pre = CALL_MODELS[str(call_type)]
         mps = sorted(glob.glob(os.path.join(model_dir, pre + "*.pt")))
         if not mps: raise FileNotFoundError(tr("no está el detector de VUS de {k} kHz ({f}) en {d}", k=call_type, f=pre + "*.pt", d=model_dir))
-        self.nets = [_load(LightNet(), mp, device) for mp in mps]; self.n_sets = len(self.nets)
+        self.nets = self._place([_load(LightNet(), mp, "cpu") for mp in mps], mps, device, threads); self.n_sets = len(self.nets)
         th = json.load(open(os.path.join(model_dir, pre + ".json")))
         self.thr_a, self.thr_o, self.conf = th["thr_activity"], th["thr_onset"], th.get("conf", 0)
         band = th.get("band_khz") or [0, 1e9]                 # null: whole spectrogram (15-120 kHz)
@@ -597,7 +715,7 @@ def run(files, out_dir, model_dir, summary=True, combined=True, classify=True, n
         tab.to_csv(os.path.join(out_dir, base + (tsfx if tables is None else "") + ".Table.1.selections.txt"), sep="\t", index=False)
         rows.append(c.assign(archivo=name, ruta=orig)); nmap[name] = len(c)
         if progress: progress(i + 1, len(files), tr("{f}: {n} VUS ({s} s)", f=name, n=len(c), s=round(time.time() - t0)))
-    out = {"n_files": len(files), "n_ok": len(nmap), "errors": errors, "device": det.dev, "n_model_sets": det.n_sets, "classify": classify,
+    out = {"n_files": len(files), "n_ok": len(nmap), "errors": errors, "device": det.device_used(), "n_model_sets": det.n_sets, "classify": classify,
            "call_type": call_type}
     if call_type == "22" and bedding:
         out["warning"] = tr(WARN_22_BEDDING)

@@ -77,6 +77,7 @@ class App(tk.Tk):
         self.review, self.body = None, None
         self.lang_name = tk.StringVar(value=LANGS[usv_i18n.get_lang()]); self.recursive = tk.BooleanVar(value=False); self.out = tk.StringVar(value=out)
         self.task = tk.StringVar(value="classify50"); self.what = tk.StringVar(value="sum"); self.bedding = tk.BooleanVar(value=False)
+        self.use_gpu = tk.BooleanVar(value=True)
         self.minutes = tk.StringVar(value="0"); self.fmt = tk.StringVar(value=next(iter(TABLE_FORMATS)))
         self.build()
         self.add(files)
@@ -153,6 +154,7 @@ class App(tk.Tk):
         ttk.Label(r, text=tr("Analizar solo los primeros ")).pack(side="left")
         ttk.Spinbox(r, from_=0, to=600, width=5, textvariable=self.minutes).pack(side="left")
         ttk.Label(r, text=tr(" minutos (0 = toda la grabación)")).pack(side="left")
+        ttk.Checkbutton(c3, text=textwrap.fill(tr("Usar la tarjeta gráfica si hay una y es más rápida que el procesador"), 50), variable=self.use_gpu).pack(anchor="w", pady=(8, 0))
 
         # run / progress
         f4 = ttk.Frame(body); f4.pack(fill="x", **pad)
@@ -330,7 +332,7 @@ class App(tk.Tk):
             self.write(tr("PRECAUCIÓN: conteo de VUS de 22 kHz en grabaciones con burucha; el desempeño del contador es pobre con burucha."))
         if len(todo) < len(self.review): self.write(tr("{n} grabaciones repetidas (un original y su copia a 250 kHz): se analizan una sola vez.", n=len(self.review) - len(todo)))
         args = dict(files=list(todo), originals=list(todo.values()), out_dir=out, summary=self.what.get() == "sum", analysis=self.task.get(), bedding=bedding, n_models=1, table_format=TABLE_FORMATS[self.fmt.get()], max_seconds=mins * 60 if mins > 0 else None,
-                    channel=1)
+                    channel=1, device="auto" if self.use_gpu.get() else "cpu")
         self.worker = threading.Thread(target=self.run_worker, args=(args, "analyze"), daemon=True); self.worker.start()
         self.after(200, self.poll)
 
@@ -379,7 +381,7 @@ class App(tk.Tk):
             r = m[1]; self.pb["value"] = 100; self.open_btn.config(state="normal")
             what = {"count50": tr("conteo de VUS de 50 kHz"), "count22": tr("conteo de VUS de 22 kHz"), "count50_22": tr("conteo de VUS de 50 y 22 kHz"),
                     "classify50": tr("clasificación de VUS de 50 kHz"), "classify50_count22": tr("clasificación de VUS de 50 kHz y conteo de VUS de 22 kHz")}[r["analysis"]]
-            txt = tr("Listo: {k} de {n} grabaciones analizadas en {m} min ({d}, {w}).", k=r["n_ok"], n=r["n_files"], m=f"{mins:.1f}", d=r["device"].upper(), w=what)
+            txt = tr("Listo: {k} de {n} grabaciones analizadas en {m} min ({d}, {w}).", k=r["n_ok"], n=r["n_files"], m=f"{mins:.1f}", d=self.device_text(r["device"]), w=what)
             self.status.config(text=txt); self.write(txt)
             if r["errors"]:
                 self.write(tr("{n} grabaciones con error (ver la tabla errors):", n=len(r["errors"])))
@@ -403,6 +405,9 @@ class App(tk.Tk):
         else:
             self.status.config(text="Error."); self.write(m[1]); messagebox.showerror(APP_NAME, m[1].split("\n")[0])
 
+    def device_text(self, d):
+        return {"cuda": tr("tarjeta gráfica NVIDIA"), "directml": tr("tarjeta gráfica"), "cpu": tr("procesador")}.get(d, d)
+
     def do_cancel(self):
         self.cancel.set(); self.status.config(text=tr("Cancelando al terminar la grabación actual..."))
 
@@ -416,6 +421,26 @@ class App(tk.Tk):
         if self.worker and self.worker.is_alive():
             if not messagebox.askyesno(APP_NAME, tr("Hay un análisis en curso. ¿Desea salir de todas formas?")): return
         self.destroy()
+
+
+def onnx_selftest(usvdetect, f):
+    """graphics cards. NVIDIA Ubuntu package (PyTorch for CUDA): reports it. Installers with ONNX Runtime (Windows, DirectML): the ONNX
+    networks give the same output as PyTorch (both on the processor, so it can be checked on computers without a card)"""
+    import importlib.util, glob, torch
+    if importlib.util.find_spec("onnxruntime") is None:
+        return "graphics card: " + (f"NVIDIA with PyTorch {torch.__version__} for CUDA {torch.version.cuda} (card found: {torch.cuda.is_available()})"
+                                    if torch.version.cuda else "processor only in this installer")
+    import onnxruntime as ort
+    n_onnx, n_pt = len(glob.glob(os.path.join(MODEL_DIR, "*.onnx"))), len(glob.glob(os.path.join(MODEL_DIR, "*.pt")))
+    if n_onnx != n_pt: raise RuntimeError(f"{n_onnx} ONNX networks for {n_pt} PyTorch networks")
+    x = usvdetect._read(f)
+    for cls, kw in ((usvdetect.Detector, dict(n_models=1)), (usvdetect.CallDetector, dict(call_type="50", bedding=True)), (usvdetect.CallDetector, dict(call_type="22"))):
+        a, b = cls(MODEL_DIR, device="cpu", **kw), cls(MODEL_DIR, device="onnx-cpu", **kw)
+        if b.device != "onnx-cpu": raise RuntimeError(f"{cls.__name__}: ONNX networks not used")
+        s = a.spectrogram(x); s[a.out_rows] = 0
+        pa, pb = (d.frame_probs(s) if cls is usvdetect.Detector else d.call_probs(s) for d in (a, b))
+        if abs(pa - pb).max() > 1e-3: raise RuntimeError(f"{cls.__name__}: ONNX and PyTorch differ by {abs(pa - pb).max():.2g}")
+    return f"graphics card: ONNX networks ok (same output as PyTorch); ONNX Runtime {ort.__version__} {ort.get_available_providers()}, card used: {usvdetect.CallDetector(MODEL_DIR).device}"
 
 
 def selftest(report):
@@ -455,6 +480,7 @@ def selftest(report):
         rg = np.random.default_rng(1); T = 5000; pr = rg.random((3, T)).astype("float32"); S = rg.integers(0, 255, (usvdetect.NF, T)).astype("uint8")
         kept = det.verify(pr, S, pd.DataFrame({"start": [0.5, 1.0, 2.0], "end": [0.53, 1.05, 2.02]}))
         out.append(f"false-positive filter: ok ({len(kept)} of 3 synthetic detections kept)")
+        out.append(onnx_selftest(usvdetect, f))
         open(report, "w", encoding="utf-8").write("OK\n" + "\n".join(out) + "\n"); return 0
     except Exception:
         open(report, "w", encoding="utf-8").write("ERROR\n" + traceback.format_exc()); return 1

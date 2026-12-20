@@ -16,6 +16,7 @@ The interface is in Spanish, English and Portuguese.
 | Mac with Apple chip (M1 or later) | [SqueakID_mac_apple_silicon.dmg](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_mac_apple_silicon.dmg) |
 | Mac with Intel processor | [SqueakID_mac_intel.dmg](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_mac_intel.dmg) |
 | Ubuntu 22.04 or later | [SqueakID_ubuntu_amd64.deb](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_ubuntu_amd64.deb) |
+| Ubuntu with an NVIDIA graphics card (much faster) | [SqueakID_ubuntu_amd64_nvidia.deb](https://github.com/maRce10/SqueakID/releases/latest/download/SqueakID_ubuntu_amd64_nvidia.deb) |
 
 The installers are not digitally signed, so Windows and macOS show a warning the first time. The
 [installation steps](https://marce10.github.io/SqueakID/#installation) explain how to continue.

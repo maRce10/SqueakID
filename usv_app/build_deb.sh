@@ -32,4 +32,4 @@ Description: Detection, counting and classification of rat ultrasonic vocalizati
  Finds 50-kHz and 22-kHz calls in recordings, counts them and sorts 50-kHz calls into subtypes.
 D
 chmod -R u+rwX,go+rX,go-w "$r"
-dpkg-deb --root-owner-group --build "$r" "$out"
+dpkg-deb -Zxz --root-owner-group --build "$r" "$out"
