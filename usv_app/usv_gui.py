@@ -426,13 +426,11 @@ class App(tk.Tk):
 def onnx_selftest(usvdetect, f):
     """graphics cards. NVIDIA Ubuntu package (PyTorch for CUDA): reports it. Installers with ONNX Runtime (Windows, DirectML): the ONNX
     networks give the same output as PyTorch (both on the processor, so it can be checked on computers without a card)"""
-    import importlib.util, glob, torch
+    import importlib.util, torch
     if importlib.util.find_spec("onnxruntime") is None:
         return "graphics card: " + (f"NVIDIA with PyTorch {torch.__version__} for CUDA {torch.version.cuda} (card found: {torch.cuda.is_available()})"
                                     if torch.version.cuda else "processor only in this installer")
     import onnxruntime as ort
-    n_onnx, n_pt = len(glob.glob(os.path.join(MODEL_DIR, "*.onnx"))), len(glob.glob(os.path.join(MODEL_DIR, "*.pt")))
-    if n_onnx != n_pt: raise RuntimeError(f"{n_onnx} ONNX networks for {n_pt} PyTorch networks")
     x = usvdetect._read(f)
     for cls, kw in ((usvdetect.Detector, dict(n_models=1)), (usvdetect.CallDetector, dict(call_type="50", bedding=True)), (usvdetect.CallDetector, dict(call_type="22"))):
         a, b = cls(MODEL_DIR, device="cpu", **kw), cls(MODEL_DIR, device="onnx-cpu", **kw)

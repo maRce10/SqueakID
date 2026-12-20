@@ -25,6 +25,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 Type: filesandordirs; Name: "{autoprograms}\Analizar VUS"
 Type: files; Name: "{autodesktop}\Analizar VUS.lnk"
 Type: files; Name: "{app}\AnalizarVUS.exe"
+; files of the previous version (libraries and models that this version no longer has)
+Type: filesandordirs; Name: "{app}\_internal"
+Type: filesandordirs; Name: "{app}\modelos"
 [Files]
 Source: "dist\SqueakID\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 [Icons]
