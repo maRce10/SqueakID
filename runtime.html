@@ -167,7 +167,7 @@ ul.task-list li input[type="checkbox"] {
 <p>How long an analysis takes grows with the length of the recordings. Counting is fast on any computer; classifying is slower because it runs larger models and examines every call.</p>
 <section id="measured-times" class="level2">
 <h2 class="anchored" data-anchor-id="measured-times">Measured times</h2>
-<p>We timed every analysis on the same 5-minute piece of a 250-kHz recording, in three set-ups: the processor using only 4 threads (similar to an ordinary office or lab computer), the processor using all its threads, and a graphics card (for reference only: the program does not use it). Times are shown as <strong>minutes of computing per hour of recording</strong>.</p>
+<p>We timed every analysis on the same 5-minute piece of a 250-kHz recording, in three set-ups: the processor using only 4 threads (similar to an ordinary office or lab computer), the processor using all its threads, and an NVIDIA graphics card (the Ubuntu NVIDIA package). Times are shown as <strong>minutes of computing per hour of recording</strong>.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -227,7 +227,7 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li><strong>The analysis.</strong> Counting 50- or 22-kHz calls takes a fraction of the time of classifying. If you only need the number of calls per minute, count instead of classifying.</li>
 <li><strong>Combined analyses</strong> (for example, classify 50 kHz and count 22 kHz) take the sum of their parts.</li>
-<li><strong>A graphics card.</strong> The program uses the processor. With an NVIDIA graphics card the same models are several times faster, but the program cannot use one yet.</li>
+<li><strong>A graphics card.</strong> With an NVIDIA card and the Ubuntu NVIDIA package, every analysis is more than 10 times faster (see above), with the same results. The Windows installer tries the graphics card when it opens the models and uses it only if it is faster than the processor; how much faster depends on the card. The option <em>Use the graphics card if there is one</em> (on by default) turns this off. Macs use the processor. The message at the end of each analysis says what was used.</li>
 <li><strong>Number of calls.</strong> Classification time grows with the number of calls, because each call is examined individually. Counting time depends almost only on the length of the recording.</li>
 <li><strong>Format conversion.</strong> Homogenizing a recording to 250 kHz takes a few seconds per minute of audio and is done only once.</li>
 <li><strong>Memory.</strong> Each recording is loaded completely into memory: one hour of a single-channel recording at 250 kHz needs about 4 GB of RAM while it is analysed (more for multichannel files). For very long recordings, analyse only the first minutes or split them.</li>
