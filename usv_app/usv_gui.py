@@ -28,6 +28,14 @@ TABLE_FORMATS = {"Excel (.xlsx)": "xlsx", "CSV (.csv)": "csv"}   # menu label ->
 MODEL_DIR = os.environ.get("USVTOOLS_MODELS") or os.path.join(BASE, "modelos")
 AUDIO_EXT = (".wav", ".flac", ".aif", ".aiff", ".w64", ".rf64")   # = usvdetect.AUDIO_EXT
 HOMOG_DIR, OLD_HOMOG_DIR = "copies_250kHz", "convertidas_250kHz"      # = usvdetect.HOMOG_DIR, OLD_HOMOG_DIR
+
+
+def nvidia_unused():
+    """True on Linux with the processor-only package (PyTorch without CUDA) on a computer with the NVIDIA driver: the NVIDIA
+    package would be much faster"""
+    if not sys.platform.startswith("linux"): return False
+    import torch, usvdetect
+    return torch.version.cuda is None and usvdetect._nvidia_driver()
 MARK = {"listo": "✓", "convertido": "✓", "convertir": "⚠", "no_se_puede": "✗"}
 
 
@@ -78,6 +86,7 @@ class App(tk.Tk):
         self.lang_name = tk.StringVar(value=LANGS[usv_i18n.get_lang()]); self.recursive = tk.BooleanVar(value=False); self.out = tk.StringVar(value=out)
         self.task = tk.StringVar(value="classify50"); self.what = tk.StringVar(value="sum"); self.bedding = tk.BooleanVar(value=False)
         self.use_gpu = tk.BooleanVar(value=True)
+        self.hint_shown = False   # NVIDIA package hint, shown in the final dialog once per session
         self.minutes = tk.StringVar(value="0"); self.fmt = tk.StringVar(value=next(iter(TABLE_FORMATS)))
         self.build()
         self.add(files)
@@ -383,6 +392,9 @@ class App(tk.Tk):
                     "classify50": tr("clasificación de VUS de 50 kHz"), "classify50_count22": tr("clasificación de VUS de 50 kHz y conteo de VUS de 22 kHz")}[r["analysis"]]
             txt = tr("Listo: {k} de {n} grabaciones analizadas en {m} min ({d}, {w}).", k=r["n_ok"], n=r["n_files"], m=f"{mins:.1f}", d=self.device_text(r["device"]), w=what)
             self.status.config(text=txt); self.write(txt)
+            if r["device"] == "cpu" and self.use_gpu.get() and nvidia_unused():
+                hint = tr("Esta computadora tiene una tarjeta gráfica NVIDIA, pero este paquete de SqueakID usa solo el procesador. Con el paquete para NVIDIA (SqueakID_ubuntu_amd64_nvidia.deb, en marce10.github.io/SqueakID) el análisis es más de 10 veces más rápido."); self.write(hint)
+                if not self.hint_shown: txt += "\n\n" + hint; self.hint_shown = True
             if r["errors"]:
                 self.write(tr("{n} grabaciones con error (ver la tabla errors):", n=len(r["errors"])))
                 for e in r["errors"]: self.write(f"  {e['archivo']}: {e['error']}")
@@ -429,7 +441,7 @@ def onnx_selftest(usvdetect, f):
     import importlib.util, torch
     if importlib.util.find_spec("onnxruntime") is None:
         return "graphics card: " + (f"NVIDIA with PyTorch {torch.__version__} for CUDA {torch.version.cuda} (card found: {torch.cuda.is_available()})"
-                                    if torch.version.cuda else "processor only in this installer")
+                                    if torch.version.cuda else f"processor only in this installer (NVIDIA package hint: {nvidia_unused()})")
     import onnxruntime as ort
     x = usvdetect._read(f)
     for cls, kw in ((usvdetect.Detector, dict(n_models=1)), (usvdetect.CallDetector, dict(call_type="50", bedding=True)), (usvdetect.CallDetector, dict(call_type="22"))):

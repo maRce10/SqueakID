@@ -722,5 +722,9 @@
  "Usar la tarjeta gráfica si hay una y es más rápida que el procesador": {
   "en": "Use the graphics card if there is one and it is faster than the processor",
   "pt": "Usar a placa de vídeo se houver uma e ela for mais rápida que o processador"
+ },
+ "Esta computadora tiene una tarjeta gráfica NVIDIA, pero este paquete de SqueakID usa solo el procesador. Con el paquete para NVIDIA (SqueakID_ubuntu_amd64_nvidia.deb, en marce10.github.io/SqueakID) el análisis es más de 10 veces más rápido.": {
+  "en": "This computer has an NVIDIA graphics card, but this SqueakID package only uses the processor. With the NVIDIA package (SqueakID_ubuntu_amd64_nvidia.deb, at marce10.github.io/SqueakID) the analysis is more than 10 times faster.",
+  "pt": "Este computador tem uma placa de vídeo NVIDIA, mas este pacote do SqueakID usa apenas o processador. Com o pacote para NVIDIA (SqueakID_ubuntu_amd64_nvidia.deb, em marce10.github.io/SqueakID) a análise fica mais de 10 vezes mais rápida."
  }
 }
